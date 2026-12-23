@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/laci_theme.dart';
+import '../../../core/laci_widgets.dart';
 import '../models/ai_models.dart';
 import 'ai_markdown.dart';
 
@@ -29,28 +31,26 @@ class AiQuotaBanner extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-      padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+      margin: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+      padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
       decoration: BoxDecoration(
-        color: colorScheme.errorContainer.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(14),
+        color: LaciColors.dangerSoft,
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: colorScheme.error.withValues(alpha: 0.3),
+          color: LaciColors.danger.withValues(alpha: 0.25),
         ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
+          const Padding(
+            padding: EdgeInsets.only(top: 2),
             child: Icon(
               Icons.hourglass_bottom_rounded,
               size: 18,
-              color: colorScheme.error,
+              color: LaciColors.dangerDark,
             ),
           ),
           const SizedBox(width: 10),
@@ -58,19 +58,21 @@ class AiQuotaBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Kuota harian Asisten AI sudah habis',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: colorScheme.onErrorContainer,
+                    fontSize: 13.5,
+                    color: LaciColors.dangerDark,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'Kuota akan direset otomatis pukul 00.00 WIB. '
-                      'Anda dapat melanjutkan percakapan setelah waktu reset.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onErrorContainer.withValues(alpha: 0.9),
+                  'Anda dapat melanjutkan percakapan setelah waktu reset.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: LaciColors.dangerDark.withValues(alpha: 0.9),
                     height: 1.35,
                   ),
                 ),
@@ -81,19 +83,19 @@ class AiQuotaBanner extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             tooltip: 'Periksa status kuota',
             icon: isLoading
-                ? SizedBox(
-              width: 14,
-              height: 14,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: colorScheme.onErrorContainer,
-              ),
-            )
-                : Icon(
-              Icons.refresh_rounded,
-              size: 18,
-              color: colorScheme.onErrorContainer,
-            ),
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: LaciColors.dangerDark,
+                    ),
+                  )
+                : const Icon(
+                    Icons.refresh_rounded,
+                    size: 18,
+                    color: LaciColors.dangerDark,
+                  ),
             onPressed: isLoading ? null : onRefresh,
           ),
         ],
@@ -120,8 +122,6 @@ class AiMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     if (message.isUser) {
       final maxWidth = MediaQuery.of(context).size.width * 0.82;
       return Align(
@@ -133,31 +133,33 @@ class AiMessageBubble extends StatelessWidget {
             children: [
               Container(
                 padding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(18),
-                    topRight: Radius.circular(18),
-                    bottomLeft: Radius.circular(18),
-                    bottomRight: Radius.circular(4),
+                    const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+                decoration: const BoxDecoration(
+                  color: LaciColors.ink,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                    bottomLeft: Radius.circular(20),
+                    bottomRight: Radius.circular(6),
                   ),
                 ),
                 child: SelectableText(
                   message.content,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onPrimaryContainer,
-                    height: 1.4,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    height: 1.42,
                   ),
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 4),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
                   formatTimeHm(message.createdAt),
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: LaciColors.inkTertiary,
                   ),
                 ),
               ),
@@ -175,80 +177,88 @@ class AiMessageBubble extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Row(
+          LaciSurfaceCard(
+            borderRadius: 22,
+            padding: const EdgeInsets.fromLTRB(15, 13, 15, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 11,
-                  backgroundColor: colorScheme.primaryContainer,
-                  child: Icon(
-                    Icons.auto_awesome_rounded,
-                    size: 13,
-                    color: colorScheme.primary,
+                Row(
+                  children: [
+                    Container(
+                      width: 24,
+                      height: 24,
+                      decoration: const BoxDecoration(
+                        color: LaciColors.orangeSoft,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 13,
+                        color: LaciColors.orangeDark,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Asisten AI',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: LaciColors.ink,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      metaText,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: LaciColors.inkTertiary,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Tooltip(
+                      message: 'Salin jawaban',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(99),
+                        onTap: () {
+                          Clipboard.setData(
+                            ClipboardData(text: message.content),
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Jawaban disalin.')),
+                          );
+                        },
+                        child: const Padding(
+                          padding: EdgeInsets.all(4),
+                          child: Icon(
+                            Icons.copy_rounded,
+                            size: 14,
+                            color: LaciColors.inkSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                SelectionArea(
+                  child: AiMarkdownBody(
+                    data: message.content,
+                    baseStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: LaciColors.ink,
+                          height: 1.48,
+                        ),
                   ),
                 ),
-                const SizedBox(width: 7),
-                Text(
-                  'Asisten AI',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
+                for (final file in attachments) ...[
+                  const SizedBox(height: 12),
+                  AiFileAttachmentCard(attachment: file),
+                ],
               ],
             ),
           ),
-          SelectionArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: AiMarkdownBody(
-                data: message.content,
-                baseStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurface,
-                  height: 1.48,
-                ),
-              ),
-            ),
-          ),
-          for (final file in attachments) ...[
-            const SizedBox(height: 10),
-            AiFileAttachmentCard(attachment: file),
-          ],
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 2),
-                child: Text(
-                  metaText,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 4),
-              InkWell(
-                borderRadius: BorderRadius.circular(99),
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: message.content));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Jawaban disalin.')),
-                  );
-                },
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Icon(
-                    Icons.copy_rounded,
-                    size: 14,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
           for (final action in attachedActions) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             AiPendingActionCard(
               action: action,
               isProcessing: processingActionId == action.id,
@@ -328,7 +338,7 @@ class _AiFileAttachmentCardState extends State<AiFileAttachmentCard> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
+      showDragHandle: false,
       builder: (_) => _FilePreviewSheet(
         attachment: widget.attachment,
         onShare: _shareOrSave,
@@ -338,7 +348,6 @@ class _AiFileAttachmentCardState extends State<AiFileAttachmentCard> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final att = widget.attachment;
 
     final metaParts = <String>[
@@ -351,9 +360,9 @@ class _AiFileAttachmentCardState extends State<AiFileAttachmentCard> {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colorScheme.outlineVariant),
+        color: LaciColors.surfaceSoft,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: LaciColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,13 +373,14 @@ class _AiFileAttachmentCardState extends State<AiFileAttachmentCard> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(10),
+                  color: LaciColors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: LaciColors.border),
                 ),
                 child: Icon(
                   _formatIcon(att.format),
-                  size: 21,
-                  color: colorScheme.primary,
+                  size: 20,
+                  color: LaciColors.ink,
                 ),
               ),
               const SizedBox(width: 10),
@@ -382,17 +392,20 @@ class _AiFileAttachmentCardState extends State<AiFileAttachmentCard> {
                       att.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      style: const TextStyle(
                         fontWeight: FontWeight.w700,
+                        fontSize: 13.5,
+                        color: LaciColors.ink,
                       ),
                     ),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: 2),
                     Text(
                       '${att.safeFilename} · ${metaParts.join(' · ')}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: LaciColors.inkSecondary,
                       ),
                     ),
                   ],
@@ -406,7 +419,10 @@ class _AiFileAttachmentCardState extends State<AiFileAttachmentCard> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _openPreview,
-                  icon: const Icon(Icons.visibility_outlined, size: 17),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                  ),
+                  icon: const Icon(Icons.visibility_outlined, size: 16),
                   label: const Text('Lihat'),
                 ),
               ),
@@ -414,16 +430,19 @@ class _AiFileAttachmentCardState extends State<AiFileAttachmentCard> {
               Expanded(
                 child: FilledButton.icon(
                   onPressed: _isSharing ? null : _shareOrSave,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                  ),
                   icon: _isSharing
                       ? const SizedBox(
-                    width: 15,
-                    height: 15,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                      : const Icon(Icons.ios_share_rounded, size: 17),
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.ios_share_rounded, size: 16),
                   label: Text(_isSharing ? 'Menyiapkan...' : 'Simpan / Kirim'),
                 ),
               ),
@@ -453,7 +472,6 @@ class _FilePreviewSheetState extends State<_FilePreviewSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final att = widget.attachment;
     final canFormatView = att.format == 'csv' || att.format == 'md';
 
@@ -476,79 +494,77 @@ class _FilePreviewSheetState extends State<_FilePreviewSheet> {
           child: SelectableText(
             att.content,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontFamily: 'monospace',
-              height: 1.45,
-            ),
+                  fontFamily: 'monospace',
+                  height: 1.45,
+                  color: LaciColors.ink,
+                ),
           ),
         ),
       );
     }
 
     return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.82,
+      height: MediaQuery.of(context).size.height * 0.84,
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 8, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        att.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        att.safeFilename,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (canFormatView)
-                  IconButton(
-                    tooltip: _showRaw ? 'Tampilan rapi' : 'Teks mentah',
-                    icon: Icon(
-                      _showRaw
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: LaciSheetHeader(
+              title: att.title,
+              subtitle: att.safeFilename,
+              onClose: () => Navigator.pop(context),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (canFormatView) ...[
+                    LaciHeaderIconButton(
+                      icon: _showRaw
                           ? Icons.table_rows_outlined
                           : Icons.code_rounded,
+                      tooltip: _showRaw ? 'Tampilan rapi' : 'Teks mentah',
+                      size: 36,
+                      onPressed: () => setState(() => _showRaw = !_showRaw),
                     ),
-                    onPressed: () => setState(() => _showRaw = !_showRaw),
+                    const SizedBox(width: 6),
+                  ],
+                  LaciHeaderIconButton(
+                    icon: Icons.copy_rounded,
+                    tooltip: 'Salin isi file',
+                    size: 36,
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: att.content));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Isi file disalin.')),
+                      );
+                    },
                   ),
-                IconButton(
-                  tooltip: 'Salin isi file',
-                  icon: const Icon(Icons.copy_rounded),
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: att.content));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Isi file disalin.')),
-                    );
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-          Divider(height: 1, color: colorScheme.outlineVariant),
-          Expanded(child: contentView),
+          const Divider(height: 1),
+          Expanded(
+            child: Container(
+              color: LaciColors.surface,
+              child: contentView,
+            ),
+          ),
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-            decoration: BoxDecoration(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              12,
+              16,
+              MediaQuery.of(context).padding.bottom + 14,
+            ),
+            decoration: const BoxDecoration(
+              color: LaciColors.surface,
               border: Border(
-                top: BorderSide(color: colorScheme.outlineVariant),
+                top: BorderSide(color: LaciColors.divider, width: 1),
               ),
             ),
             child: SizedBox(
               width: double.infinity,
+              height: 52,
               child: FilledButton.icon(
                 onPressed: widget.onShare,
                 icon: const Icon(Icons.ios_share_rounded, size: 18),
@@ -569,7 +585,6 @@ class _CsvTablePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     if (rows.isEmpty) {
       return const Center(child: Text('File CSV kosong.'));
     }
@@ -586,8 +601,9 @@ class _CsvTablePreview extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: colorScheme.outlineVariant),
+          color: LaciColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: LaciColors.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: SingleChildScrollView(
@@ -596,12 +612,12 @@ class _CsvTablePreview extends StatelessWidget {
             child: Table(
               defaultColumnWidth: const IntrinsicColumnWidth(),
               border: TableBorder(
-                horizontalInside: BorderSide(
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.7),
+                horizontalInside: const BorderSide(
+                  color: LaciColors.divider,
                   width: 0.8,
                 ),
                 verticalInside: BorderSide(
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+                  color: LaciColors.divider.withValues(alpha: 0.6),
                   width: 0.6,
                 ),
               ),
@@ -610,26 +626,25 @@ class _CsvTablePreview extends StatelessWidget {
                   TableRow(
                     decoration: BoxDecoration(
                       color: r == 0
-                          ? colorScheme.surfaceContainerHighest
+                          ? LaciColors.surfaceMuted
                           : (r.isOdd
-                          ? Colors.transparent
-                          : colorScheme.surfaceContainerHighest
-                          .withValues(alpha: 0.2)),
+                              ? Colors.transparent
+                              : LaciColors.surfaceSoft),
                     ),
                     children: [
                       for (int c = 0; c < maxCols; c++)
                         Padding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
+                            horizontal: 11,
                             vertical: 8,
                           ),
                           child: Text(
                             c < rows[r].length ? rows[r][c] : '',
-                            style:
-                            Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontWeight: r == 0
-                                  ? FontWeight.w700
-                                  : FontWeight.w400,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight:
+                                  r == 0 ? FontWeight.w700 : FontWeight.w400,
+                              color: LaciColors.ink,
                             ),
                           ),
                         ),
@@ -711,7 +726,6 @@ class AiPendingActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final canRespond = action.canRespond;
     final isDestructive = action.isDestructive;
 
@@ -720,132 +734,121 @@ class AiPendingActionCard extends StatelessWidget {
     IconData statusIcon;
 
     if (canRespond) {
-      accentColor = isDestructive ? colorScheme.error : colorScheme.primary;
-      chipBg = isDestructive
-          ? colorScheme.errorContainer
-          : colorScheme.primaryContainer;
+      accentColor = isDestructive ? LaciColors.danger : LaciColors.orangeDark;
+      chipBg = isDestructive ? LaciColors.dangerSoft : LaciColors.orangeSoft;
       statusIcon = isDestructive
-          ? Icons.delete_outline
+          ? Icons.delete_outline_rounded
           : Icons.playlist_add_check_rounded;
     } else if (action.status == 'executed') {
-      accentColor = Colors.green.shade700;
-      chipBg = Colors.green.withValues(alpha: 0.14);
-      statusIcon = Icons.check_circle_outline;
+      accentColor = LaciColors.positiveDark;
+      chipBg = LaciColors.positiveSoft;
+      statusIcon = Icons.check_circle_outline_rounded;
     } else if (action.status == 'failed' || action.isExpired) {
-      accentColor = colorScheme.error;
-      chipBg = colorScheme.errorContainer;
-      statusIcon = Icons.error_outline;
+      accentColor = LaciColors.dangerDark;
+      chipBg = LaciColors.dangerSoft;
+      statusIcon = Icons.error_outline_rounded;
     } else {
-      accentColor = colorScheme.onSurfaceVariant;
-      chipBg = colorScheme.surfaceContainerHighest;
+      accentColor = LaciColors.inkSecondary;
+      chipBg = LaciColors.surfaceMuted;
       statusIcon = Icons.cancel_outlined;
     }
 
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: canRespond
-              ? accentColor.withValues(alpha: 0.55)
-              : colorScheme.outlineVariant,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(statusIcon, size: 18, color: accentColor),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    action.actionLabel,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: accentColor,
-                    ),
+    return LaciSurfaceCard(
+      borderRadius: 20,
+      padding: const EdgeInsets.all(14),
+      borderColor: canRespond
+          ? accentColor.withValues(alpha: 0.45)
+          : LaciColors.border,
+      borderWidth: canRespond ? 1.2 : 0.8,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(statusIcon, size: 18, color: accentColor),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  action.actionLabel,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: accentColor,
                   ),
                 ),
-                Container(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: chipBg,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    action.statusLabel,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: accentColor,
-                      fontWeight: FontWeight.w600,
+              ),
+              LaciPillBadge(
+                label: action.statusLabel,
+                backgroundColor: chipBg,
+                textColor: accentColor,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            action.summary,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: LaciColors.ink,
+              height: 1.4,
+            ),
+          ),
+          if (action.errorMessage != null &&
+              action.errorMessage!.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            LaciNoticeBox(
+              message: action.errorMessage!,
+              icon: Icons.error_outline_rounded,
+            ),
+          ],
+          if (canRespond) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Berlaku s.d. pukul ${formatTimeHm(action.expiresAt)} · Tanpa mengurangi kuota',
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: LaciColors.inkSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: isProcessing ? null : onCancel,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 42),
                     ),
+                    child: const Text('Batal'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 42),
+                      backgroundColor:
+                          isDestructive ? LaciColors.danger : LaciColors.ink,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: isProcessing ? null : onConfirm,
+                    child: isProcessing
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(isDestructive ? 'Ya, Hapus' : 'Konfirmasi'),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              action.summary,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            if (action.errorMessage != null &&
-                action.errorMessage!.trim().isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                action.errorMessage!,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.error,
-                ),
-              ),
-            ],
-            if (canRespond) ...[
-              const SizedBox(height: 6),
-              Text(
-                'Berlaku s.d. pukul ${formatTimeHm(action.expiresAt)} · Tanpa mengurangi kuota',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  OutlinedButton(
-                    onPressed: isProcessing ? null : onCancel,
-                    child: const Text('Batal'),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    style: isDestructive
-                        ? FilledButton.styleFrom(
-                      backgroundColor: colorScheme.error,
-                      foregroundColor: colorScheme.onError,
-                    )
-                        : null,
-                    onPressed: isProcessing ? null : onConfirm,
-                    child: isProcessing
-                        ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                        : Text(isDestructive ? 'Ya, Hapus' : 'Konfirmasi'),
-                  ),
-                ],
-              ),
-            ],
           ],
-        ),
+        ],
       ),
     );
   }
@@ -869,69 +872,105 @@ class AiEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final hasCash = enabledModules.contains('cash_tracker');
     final hasSavings = enabledModules.contains('savings');
-
-    final prompts = <String>[
-      'Ringkas kondisi keuangan ruang ini',
-      if (hasCash) 'Apa saja pengeluaran terbesar bulan ini?',
-      if (hasCash) 'Ekspor transaksi bulan ini ke file CSV',
-      if (hasCash && canEdit) 'Catat pengeluaran makan siang Rp25.000',
-      if (hasSavings) 'Bagaimana progres semua target tabungan saya?',
-      if (hasSavings && canEdit) 'Bantu buat target tabungan baru',
-    ];
-
     final spaceLabel = isPersonal ? 'laci pribadi' : 'ruang bersama';
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircleAvatar(
-              radius: 30,
-              backgroundColor: colorScheme.primaryContainer,
-              child: Icon(
-                Icons.auto_awesome_rounded,
-                size: 28,
-                color: colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              'Asisten AI · $workspaceName',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Membaca dan membantu mengelola data $spaceLabel ini. '
-                  'Setiap perubahan selalu memerlukan konfirmasi Anda terlebih dahulu.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 18),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: prompts
-                  .map(
-                    (prompt) => ActionChip(
-                  label: Text(prompt),
-                  onPressed: () => onSelectPrompt(prompt),
-                ),
-              )
-                  .toList(),
-            ),
-          ],
+    final promptItems = <(IconData, String)>[
+      (Icons.pie_chart_outline_rounded, 'Ringkas kondisi keuangan ruang ini'),
+      if (hasCash)
+        (
+          Icons.trending_down_rounded,
+          'Apa saja pengeluaran terbesar bulan ini?',
         ),
+      if (hasCash)
+        (
+          Icons.table_chart_outlined,
+          'Ekspor transaksi bulan ini ke file CSV',
+        ),
+      if (hasCash && canEdit)
+        (
+          Icons.edit_note_rounded,
+          'Catat pengeluaran makan siang Rp25.000',
+        ),
+      if (hasSavings)
+        (
+          Icons.savings_outlined,
+          'Bagaimana progres semua target tabungan saya?',
+        ),
+      if (hasSavings && canEdit)
+        (
+          Icons.add_task_rounded,
+          'Bantu buat target tabungan baru',
+        ),
+    ];
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LaciWarmBanner(
+            title: 'Tanya apa saja soal $workspaceName',
+            subtitle:
+                'Membantu membaca dan merapikan data $spaceLabel ini. '
+                'Setiap perubahan selalu minta konfirmasimu dulu.',
+            icon: Icons.auto_awesome_rounded,
+          ),
+          const SizedBox(height: 18),
+          const Padding(
+            padding: EdgeInsets.only(left: 2, bottom: 10),
+            child: Text(
+              'Coba ketuk salah satu contoh:',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: LaciColors.inkSecondary,
+              ),
+            ),
+          ),
+          ...promptItems.map(
+            (item) => LaciSurfaceCard(
+              margin: const EdgeInsets.only(bottom: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              borderRadius: 18,
+              onTap: () => onSelectPrompt(item.$2),
+              child: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: LaciColors.surfaceSoft,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(
+                      item.$1,
+                      size: 18,
+                      color: LaciColors.ink,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      item.$2,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: LaciColors.ink,
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 17,
+                    color: LaciColors.inkTertiary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

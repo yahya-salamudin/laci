@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/laci_theme.dart';
+import '../../../core/laci_widgets.dart';
 import '../logic/savings_calculator.dart';
 import '../models/savings_models.dart';
 
@@ -55,7 +57,7 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
     _cadence = existing?.cadence ?? SavingsCadence.none;
     _targetDate = existing?.targetDate;
     _anchorDay = (existing?.cadence == SavingsCadence.monthly &&
-        existing?.anchorDay != null)
+            existing?.anchorDay != null)
         ? existing!.anchorDay!.clamp(1, 28)
         : existing?.anchorDay;
 
@@ -125,8 +127,8 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
 
     final normalized = name.toLowerCase();
     final duplicate = widget.existingGoals.any(
-          (g) =>
-      g.id != widget.existing?.id &&
+      (g) =>
+          g.id != widget.existing?.id &&
           g.name.trim().toLowerCase() == normalized,
     );
     if (duplicate) {
@@ -156,8 +158,8 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
         plannedAmount = int.tryParse(_plannedController.text.trim());
         if (plannedAmount == null || plannedAmount <= 0) {
           setState(
-                () => _errorText =
-            'Setoran per ${_cadence.unit} harus lebih dari 0.',
+            () => _errorText =
+                'Setoran per ${_cadence.unit} harus lebih dari 0.',
           );
           return;
         }
@@ -196,10 +198,9 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.existing != null;
-    final colorScheme = Theme.of(context).colorScheme;
 
     return AlertDialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
       title: Text(isEdit ? 'Ubah Target Tabungan' : 'Buat Target Tabungan'),
       content: SizedBox(
         width: 400,
@@ -216,7 +217,6 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
                   hintText: widget.isPersonal
                       ? 'Contoh: Dana Darurat'
                       : 'Contoh: Liburan Bersama',
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -224,10 +224,15 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
                 controller: _targetController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                style: laciNumberStyle(
+                  context,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.3,
+                ),
                 decoration: const InputDecoration(
                   labelText: 'Target Nominal',
                   prefixText: 'Rp ',
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -238,10 +243,9 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
                 decoration: const InputDecoration(
                   labelText: 'Saldo Awal (Opsional)',
                   prefixText: 'Rp ',
-                  border: OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               Text(
                 'Pola Setor',
                 style: Theme.of(context).textTheme.labelLarge,
@@ -253,6 +257,7 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
                 children: SavingsCadence.values.map((cadence) {
                   return ChoiceChip(
                     label: Text(cadence.label),
+                    showCheckmark: false,
                     selected: _cadence == cadence,
                     onSelected: (_) => _onSelectCadence(cadence),
                   );
@@ -262,14 +267,13 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<int>(
                   value: (_anchorDay != null &&
-                      _anchorDay! >= 1 &&
-                      _anchorDay! <= 7)
+                          _anchorDay! >= 1 &&
+                          _anchorDay! <= 7)
                       ? _anchorDay
                       : 1,
                   isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'Hari Setor',
-                    border: OutlineInputBorder(),
                   ),
                   items: List.generate(7, (index) {
                     final day = index + 1;
@@ -288,7 +292,6 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
                   isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'Tanggal Setor',
-                    border: OutlineInputBorder(),
                   ),
                   items: List.generate(28, (index) {
                     final day = index + 1;
@@ -307,27 +310,22 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    ChoiceChip(
-                      label: Text('Nominal / ${_cadence.unit}'),
-                      selected: _planMode == _GoalPlanMode.byAmount,
-                      onSelected: (_) => setState(() {
-                        _planMode = _GoalPlanMode.byAmount;
-                        _errorText = null;
-                      }),
+                LaciPillSegment<_GoalPlanMode>(
+                  options: [
+                    LaciSegmentedOption(
+                      value: _GoalPlanMode.byAmount,
+                      label: 'Nominal / ${_cadence.unit}',
                     ),
-                    ChoiceChip(
-                      label: const Text('Tanggal Target'),
-                      selected: _planMode == _GoalPlanMode.byDate,
-                      onSelected: (_) => setState(() {
-                        _planMode = _GoalPlanMode.byDate;
-                        _errorText = null;
-                      }),
+                    const LaciSegmentedOption(
+                      value: _GoalPlanMode.byDate,
+                      label: 'Tanggal Target',
                     ),
                   ],
+                  selected: _planMode,
+                  onSelected: (value) => setState(() {
+                    _planMode = value;
+                    _errorText = null;
+                  }),
                 ),
                 const SizedBox(height: 12),
                 if (_planMode == _GoalPlanMode.byAmount)
@@ -340,13 +338,12 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
                       prefixText: 'Rp ',
                       helperText: 'Estimasi tanggal selesai dihitung otomatis.',
                       helperMaxLines: 2,
-                      border: const OutlineInputBorder(),
                     ),
                   )
                 else ...[
                   OutlinedButton.icon(
                     onPressed: _pickTargetDate,
-                    icon: const Icon(Icons.event_outlined),
+                    icon: const Icon(Icons.event_outlined, size: 18),
                     label: Text(
                       _targetDate != null
                           ? 'Target: ${SavingsCalculator.formatShortDate(_targetDate!)}'
@@ -356,9 +353,7 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
                   const SizedBox(height: 6),
                   Text(
                     'Saran setoran per ${_cadence.unit} dihitung otomatis.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
               ],
@@ -369,14 +364,13 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
                   labelText: 'Catatan (Opsional)',
-                  border: OutlineInputBorder(),
                 ),
               ),
               if (_errorText != null) ...[
-                const SizedBox(height: 10),
-                Text(
-                  _errorText!,
-                  style: TextStyle(color: colorScheme.error),
+                const SizedBox(height: 12),
+                LaciNoticeBox(
+                  message: _errorText!,
+                  icon: Icons.error_outline_rounded,
                 ),
               ],
             ],
@@ -451,7 +445,7 @@ class _AddSavingsEntrySheetState extends State<AddSavingsEntrySheet> {
   SavingsGoal? get _selectedGoal {
     if (_activeGoals.isEmpty || _selectedGoalId == null) return null;
     return _activeGoals.firstWhere(
-          (g) => g.id == _selectedGoalId,
+      (g) => g.id == _selectedGoalId,
       orElse: () => _activeGoals.first,
     );
   }
@@ -472,7 +466,7 @@ class _AddSavingsEntrySheetState extends State<AddSavingsEntrySheet> {
     final currentBalance = widget.getBalance(goalId);
     if (_type == SavingsEntryType.withdraw && amount > currentBalance) {
       setState(
-            () => _errorText = 'Nominal penarikan melebihi saldo target saat ini.',
+        () => _errorText = 'Nominal penarikan melebihi saldo target saat ini.',
       );
       return;
     }
@@ -490,36 +484,41 @@ class _AddSavingsEntrySheetState extends State<AddSavingsEntrySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding =
-        MediaQuery.of(context).viewInsets.bottom +
-            MediaQuery.of(context).padding.bottom +
-            16;
-    final colorScheme = Theme.of(context).colorScheme;
+    final bottomPadding = MediaQuery.of(context).viewInsets.bottom +
+        MediaQuery.of(context).padding.bottom +
+        18;
     final goal = _selectedGoal;
 
     if (goal == null) {
       return Padding(
-        padding: EdgeInsets.fromLTRB(16, 24, 16, bottomPadding),
+        padding: EdgeInsets.fromLTRB(16, 4, 16, bottomPadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Tidak ada target tabungan aktif',
-              style: Theme.of(context).textTheme.titleLarge,
+            LaciSheetHeader(
+              title: 'Tidak ada target aktif',
+              onClose: () => Navigator.pop(context),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Semua target tabungan sedang nonaktif atau belum dibuat. '
-                  'Aktifkan kembali target (yang belum tercapai) atau buat target baru.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+            const SizedBox(height: 12),
+            LaciSurfaceCard(
+              borderRadius: 20,
+              padding: const EdgeInsets.all(18),
+              child: Text(
+                'Semua target tabungan sedang nonaktif atau belum dibuat. '
+                'Aktifkan kembali target (yang belum tercapai) atau buat target baru.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: LaciColors.inkSecondary,
+                    ),
               ),
             ),
             const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Tutup'),
+            SizedBox(
+              height: 52,
+              child: FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Tutup'),
+              ),
             ),
           ],
         ),
@@ -527,131 +526,213 @@ class _AddSavingsEntrySheetState extends State<AddSavingsEntrySheet> {
     }
 
     final balance = widget.getBalance(goal.id);
+    final progress =
+        goal.targetAmount > 0 ? (balance / goal.targetAmount).clamp(0.0, 1.0) : 0.0;
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(16, 20, 16, bottomPadding),
+      padding: EdgeInsets.fromLTRB(16, 4, 16, bottomPadding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            _type == SavingsEntryType.deposit
-                ? 'Catat Setoran Tabungan'
-                : 'Catat Penarikan Tabungan',
-            style: Theme.of(context).textTheme.titleLarge,
+          LaciSheetHeader(
+            title: _type == SavingsEntryType.deposit
+                ? 'Catat Setoran'
+                : 'Catat Penarikan',
+            onClose: () => Navigator.pop(context),
           ),
-          const SizedBox(height: 14),
-          SegmentedButton<SavingsEntryType>(
-            segments: const [
-              ButtonSegment<SavingsEntryType>(
+          const SizedBox(height: 16),
+          LaciPillSegment<SavingsEntryType>(
+            options: const [
+              LaciSegmentedOption(
                 value: SavingsEntryType.deposit,
-                label: Text('Setor'),
-                icon: Icon(Icons.arrow_downward),
+                label: 'Setor',
+                icon: Icons.arrow_downward_rounded,
               ),
-              ButtonSegment<SavingsEntryType>(
+              LaciSegmentedOption(
                 value: SavingsEntryType.withdraw,
-                label: Text('Tarik'),
-                icon: Icon(Icons.arrow_upward),
+                label: 'Tarik',
+                icon: Icons.arrow_upward_rounded,
               ),
             ],
-            selected: {_type},
-            onSelectionChanged: (selection) {
+            selected: _type,
+            onSelected: (value) {
               setState(() {
-                _type = selection.first;
+                _type = value;
                 _errorText = null;
               });
             },
           ),
           const SizedBox(height: 14),
-          DropdownButtonFormField<String>(
-            value: _selectedGoalId,
-            decoration: const InputDecoration(
-              labelText: 'Pilih Target Tabungan',
-              border: OutlineInputBorder(),
-            ),
-            items: _activeGoals.map((g) {
-              return DropdownMenuItem<String>(
-                value: g.id,
-                child: Text(
-                  '${g.name} (${formatRupiah(widget.getBalance(g.id))})',
-                  overflow: TextOverflow.ellipsis,
+          LaciSurfaceCard(
+            borderRadius: 22,
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DropdownButtonFormField<String>(
+                  value: _selectedGoalId,
+                  decoration: const InputDecoration(
+                    labelText: 'Pilih Target Tabungan',
+                  ),
+                  items: _activeGoals.map((g) {
+                    return DropdownMenuItem<String>(
+                      value: g.id,
+                      child: Text(
+                        '${g.name} (${formatRupiah(widget.getBalance(g.id))})',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() {
+                      _selectedGoalId = value;
+                      _errorText = null;
+                    });
+                  },
                 ),
-              );
-            }).toList(),
-            onChanged: (value) {
-              if (value == null) return;
-              setState(() {
-                _selectedGoalId = value;
-                _errorText = null;
-              });
-            },
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Terkumpul: ${formatRupiah(balance)} dari ${formatRupiah(goal.targetAmount)}',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _amountController,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Nominal',
-              prefixText: 'Rp ',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          if (_type == SavingsEntryType.deposit &&
-              goal.plannedAmount != null &&
-              goal.plannedAmount! > 0) ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ActionChip(
-                avatar: const Icon(Icons.bolt, size: 18),
-                label: Text(
-                  'Gunakan nominal rencana (${formatRupiah(goal.plannedAmount!)})',
+                const SizedBox(height: 12),
+                LaciTickBar(
+                  progress: progress,
+                  totalTicks: 26,
+                  height: 8,
+                  activeColor: progress >= 1.0
+                      ? LaciColors.positive
+                      : LaciColors.orangeDeep,
                 ),
-                onPressed: () {
-                  setState(() {
-                    _amountController.text = goal.plannedAmount!.toString();
-                    _errorText = null;
-                  });
-                },
+                const SizedBox(height: 6),
+                Text(
+                  'Terkumpul ${formatRupiah(balance)} dari ${formatRupiah(goal.targetAmount)}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          LaciSurfaceCard(
+            borderRadius: 22,
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _type == SavingsEntryType.deposit
+                      ? 'Nominal Setoran'
+                      : 'Nominal Penarikan',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: LaciColors.inkSecondary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    const Text(
+                      'Rp',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: LaciColors.inkSecondary,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: _amountController,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        autofocus: true,
+                        onChanged: (_) => setState(() => _errorText = null),
+                        style: laciNumberStyle(
+                          context,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.9,
+                        ),
+                        decoration: const InputDecoration(
+                          hintText: '0',
+                          hintStyle: TextStyle(color: LaciColors.inkTertiary),
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.zero,
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (_type == SavingsEntryType.deposit &&
+                    goal.plannedAmount != null &&
+                    goal.plannedAmount! > 0) ...[
+                  const SizedBox(height: 10),
+                  ActionChip(
+                    avatar: const Icon(
+                      Icons.bolt_rounded,
+                      size: 16,
+                      color: LaciColors.orangeDark,
+                    ),
+                    backgroundColor: LaciColors.orangeSoft,
+                    side: BorderSide.none,
+                    label: Text(
+                      'Pakai rencana (${formatRupiah(goal.plannedAmount!)})',
+                      style: const TextStyle(
+                        color: LaciColors.orangeDark,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _amountController.text = goal.plannedAmount!.toString();
+                        _errorText = null;
+                      });
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          LaciSurfaceCard(
+            borderRadius: 20,
+            padding: const EdgeInsets.all(14),
+            child: TextField(
+              controller: _noteController,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: 'Catatan (Opsional)',
+                hintText: _type == SavingsEntryType.deposit
+                    ? 'Contoh: Setoran minggu ke-1'
+                    : 'Contoh: Pembayaran uang muka',
               ),
-            ),
-          ],
-          const SizedBox(height: 12),
-          TextField(
-            controller: _noteController,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: 'Catatan (Opsional)',
-              hintText: _type == SavingsEntryType.deposit
-                  ? 'Contoh: Setoran minggu ke-1'
-                  : 'Contoh: Pembayaran uang muka',
-              border: const OutlineInputBorder(),
             ),
           ),
           if (_errorText != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              _errorText!,
-              style: TextStyle(color: colorScheme.error),
+            const SizedBox(height: 12),
+            LaciNoticeBox(
+              message: _errorText!,
+              icon: Icons.error_outline_rounded,
             ),
           ],
           const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: _submit,
-            icon: const Icon(Icons.check),
-            label: Text(
-              _type == SavingsEntryType.deposit
-                  ? 'Simpan Setoran'
-                  : 'Simpan Penarikan',
+          SizedBox(
+            height: 54,
+            child: FilledButton.icon(
+              onPressed: _submit,
+              icon: const Icon(Icons.check_rounded, size: 19),
+              label: Text(
+                _type == SavingsEntryType.deposit
+                    ? 'Simpan Setoran'
+                    : 'Simpan Penarikan',
+              ),
             ),
           ),
         ],
@@ -692,53 +773,32 @@ class _ManageSavingsGoalsSheetState extends State<ManageSavingsGoalsSheet> {
   SavingsInactiveReason? _inactiveFilter;
 
   Widget _statusBadge(
-      BuildContext context,
-      SavingsGoal goal,
-      int balance,
-      DateTime now,
-      ) {
-    final colorScheme = Theme.of(context).colorScheme;
+    BuildContext context,
+    SavingsGoal goal,
+    int balance,
+    DateTime now,
+  ) {
     if (!goal.isActive) {
       final reason = goal.effectiveInactiveReason(balance);
       final isCompleted = reason == SavingsInactiveReason.completed;
-      final fg = isCompleted ? Colors.teal.shade800 : Colors.orange.shade900;
-      final bg = isCompleted
-          ? Colors.teal.withValues(alpha: 0.14)
-          : Colors.orange.withValues(alpha: 0.16);
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Text(
-          reason.label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: fg,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+      return LaciPillBadge(
+        label: reason.label,
+        backgroundColor:
+            isCompleted ? LaciColors.positiveSoft : LaciColors.orangeSoft,
+        textColor:
+            isCompleted ? LaciColors.positiveDark : LaciColors.orangeDark,
       );
     }
 
     if (goal.isPendingAutoDeactivate) {
       final days = goal.daysUntilAutoDeactivate(now: now) ?? 0;
       final label = days <= 0
-          ? '100% · segera nonaktif'
-          : '100% · nonaktif dalam $days hari';
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(
-          color: colorScheme.primaryContainer,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: colorScheme.onPrimaryContainer,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+          ? '100% · segera arsip'
+          : '100% · arsip $days hr lagi';
+      return LaciPillBadge(
+        label: label,
+        backgroundColor: LaciColors.positive,
+        textColor: Colors.white,
       );
     }
 
@@ -746,7 +806,6 @@ class _ManageSavingsGoalsSheetState extends State<ManageSavingsGoalsSheet> {
   }
 
   Widget _buildGoalCard(BuildContext context, SavingsGoal goal, DateTime now) {
-    final colorScheme = Theme.of(context).colorScheme;
     final balance = widget.getBalance(goal.id);
     final count = widget.getEntryCount(goal.id);
     final hasHistory = count > 0;
@@ -756,142 +815,145 @@ class _ManageSavingsGoalsSheetState extends State<ManageSavingsGoalsSheet> {
         ? (balance / goal.targetAmount).clamp(0.0, 1.0)
         : 0.0;
 
-    return Card(
+    return LaciSurfaceCard(
       margin: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    goal.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+      padding: const EdgeInsets.all(16),
+      borderRadius: 20,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  goal.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
                   ),
                 ),
-                const SizedBox(width: 8),
-                _statusBadge(context, goal, balance, now),
-              ],
-            ),
-            const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: progressValue,
-                minHeight: 5,
               ),
-            ),
-            const SizedBox(height: 4),
+              const SizedBox(width: 8),
+              _statusBadge(context, goal, balance, now),
+            ],
+          ),
+          const SizedBox(height: 10),
+          LaciTickBar(
+            progress: progressValue,
+            totalTicks: 24,
+            height: 8,
+            activeColor: progressValue >= 1.0
+                ? LaciColors.positive
+                : LaciColors.orangeDeep,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${formatRupiah(balance)} / ${formatRupiah(goal.targetAmount)} '
+            '(${fillPct.toStringAsFixed(0)}% terisi) · $count riwayat',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          if (!goal.isActive && goal.deactivatedAt != null) ...[
+            const SizedBox(height: 3),
             Text(
-              '${formatRupiah(balance)} / ${formatRupiah(goal.targetAmount)} '
-                  '(${fillPct.toStringAsFixed(0)}% terisi) · $count riwayat',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+              'Nonaktif sejak ${formatDateTime(goal.deactivatedAt!)}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+          if (goal.isActive && hasHistory) ...[
+            const SizedBox(height: 3),
+            Text(
+              'Sudah ada riwayat · nonaktifkan untuk mengarsipkan.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+          if (!goal.isActive && !canReactivate) ...[
+            const SizedBox(height: 4),
+            const Text(
+              'Target sudah tercapai 100% sehingga tidak dapat diaktifkan kembali.',
+              style: TextStyle(
+                fontSize: 12,
+                color: LaciColors.positiveDark,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            if (!goal.isActive && goal.deactivatedAt != null) ...[
-              const SizedBox(height: 2),
-              Text(
-                'Nonaktif sejak ${formatDateTime(goal.deactivatedAt!)}',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+          ],
+          const SizedBox(height: 10),
+          const Divider(height: 1),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              if (goal.isActive) ...[
+                TextButton.icon(
+                  onPressed: () async {
+                    await widget.onEdit(goal);
+                    if (mounted) setState(() {});
+                  },
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                  ),
+                  icon: const Icon(Icons.edit_outlined, size: 16),
+                  label: const Text('Ubah'),
                 ),
-              ),
-            ],
-            if (goal.isActive && hasHistory) ...[
-              const SizedBox(height: 4),
-              Text(
-                'Sudah ada riwayat · nonaktifkan untuk mengarsipkan',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-            if (!goal.isActive && !canReactivate) ...[
-              const SizedBox(height: 4),
-              Text(
-                'Target sudah tercapai 100% sehingga tidak dapat diaktifkan kembali.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.teal.shade800,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-            const SizedBox(height: 8),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                if (goal.isActive) ...[
+                if (hasHistory)
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      await widget.onSetActive(goal, false);
+                      if (mounted) setState(() {});
+                    },
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                    icon: const Icon(Icons.archive_outlined, size: 16),
+                    label: const Text('Nonaktifkan'),
+                  )
+                else
                   TextButton.icon(
                     onPressed: () async {
-                      await widget.onEdit(goal);
+                      await widget.onDelete(goal);
                       if (mounted) setState(() {});
                     },
                     style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
+                      foregroundColor: LaciColors.danger,
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                     ),
-                    icon: const Icon(Icons.edit_outlined, size: 16),
-                    label: const Text('Ubah'),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                    label: const Text('Hapus'),
                   ),
-                  if (hasHistory)
-                    OutlinedButton.icon(
-                      onPressed: () async {
-                        await widget.onSetActive(goal, false);
-                        if (mounted) setState(() {});
-                      },
-                      style: OutlinedButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      icon: const Icon(Icons.archive_outlined, size: 16),
-                      label: const Text('Nonaktifkan'),
-                    )
-                  else
-                    TextButton.icon(
-                      onPressed: () async {
-                        await widget.onDelete(goal);
-                        if (mounted) setState(() {});
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: colorScheme.error,
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      icon: const Icon(Icons.delete_outline, size: 16),
-                      label: const Text('Hapus'),
-                    ),
-                ] else ...[
-                  TextButton.icon(
-                    onPressed: () => widget.onViewHistory(goal),
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    icon: const Icon(Icons.history, size: 16),
-                    label: const Text('Riwayat'),
+              ] else ...[
+                TextButton.icon(
+                  onPressed: () => widget.onViewHistory(goal),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                   ),
-                  if (canReactivate)
-                    FilledButton.tonalIcon(
-                      onPressed: () async {
-                        await widget.onSetActive(goal, true);
-                        if (mounted) setState(() {});
-                      },
-                      style: FilledButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      icon: const Icon(Icons.unarchive_outlined, size: 16),
-                      label: const Text('Aktifkan'),
+                  icon: const Icon(Icons.history_rounded, size: 16),
+                  label: const Text('Riwayat'),
+                ),
+                if (canReactivate)
+                  FilledButton.icon(
+                    onPressed: () async {
+                      await widget.onSetActive(goal, true);
+                      if (mounted) setState(() {});
+                    },
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                     ),
-                ],
+                    icon: const Icon(Icons.unarchive_outlined, size: 16),
+                    label: const Text('Aktifkan'),
+                  ),
               ],
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -899,84 +961,73 @@ class _ManageSavingsGoalsSheetState extends State<ManageSavingsGoalsSheet> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final bottomPadding = MediaQuery.of(context).padding.bottom + 16;
+    final bottomPadding = MediaQuery.of(context).padding.bottom + 18;
     final activeGoals = widget.goals.where((g) => g.isActive).toList();
     final inactiveGoals = widget.goals.where((g) => !g.isActive).toList();
     final manualCount = inactiveGoals
         .where(
           (g) =>
-      g.effectiveInactiveReason(widget.getBalance(g.id)) ==
-          SavingsInactiveReason.manual,
-    )
+              g.effectiveInactiveReason(widget.getBalance(g.id)) ==
+              SavingsInactiveReason.manual,
+        )
         .length;
     final completedCount = inactiveGoals
         .where(
           (g) =>
-      g.effectiveInactiveReason(widget.getBalance(g.id)) ==
-          SavingsInactiveReason.completed,
-    )
+              g.effectiveInactiveReason(widget.getBalance(g.id)) ==
+              SavingsInactiveReason.completed,
+        )
         .length;
     final filteredInactive = _inactiveFilter == null
         ? inactiveGoals
         : inactiveGoals
-        .where(
-          (g) =>
-      g.effectiveInactiveReason(widget.getBalance(g.id)) ==
-          _inactiveFilter,
-    )
-        .toList();
+            .where(
+              (g) =>
+                  g.effectiveInactiveReason(widget.getBalance(g.id)) ==
+                  _inactiveFilter,
+            )
+            .toList();
     final visibleList = _showInactiveTab ? filteredInactive : activeGoals;
 
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 20, 16, bottomPadding),
+        padding: EdgeInsets.fromLTRB(16, 4, 16, bottomPadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Kelola Target Tabungan',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton.tonalIcon(
-                  onPressed: () async {
-                    await widget.onAdd();
-                    if (mounted) setState(() {});
-                  },
-                  style: FilledButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                  ),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Tambah'),
-                ),
-              ],
+            LaciSheetHeader(
+              title: 'Kelola Target',
+              subtitle:
+                  '${activeGoals.length} aktif · ${inactiveGoals.length} nonaktif',
+              onClose: () => Navigator.pop(context),
+              trailing: LaciHeaderIconButton(
+                icon: Icons.add_rounded,
+                tooltip: 'Tambah target',
+                backgroundColor: LaciColors.ink,
+                iconColor: Colors.white,
+                size: 38,
+                onPressed: () async {
+                  await widget.onAdd();
+                  if (mounted) setState(() {});
+                },
+              ),
             ),
-            const SizedBox(height: 12),
-            SegmentedButton<bool>(
-              segments: [
-                ButtonSegment(
+            const SizedBox(height: 14),
+            LaciPillSegment<bool>(
+              options: [
+                LaciSegmentedOption(
                   value: false,
-                  label: Text('Aktif (${activeGoals.length})'),
+                  label: 'Aktif (${activeGoals.length})',
                 ),
-                ButtonSegment(
+                LaciSegmentedOption(
                   value: true,
-                  label: Text('Nonaktif (${inactiveGoals.length})'),
+                  label: 'Nonaktif (${inactiveGoals.length})',
                 ),
               ],
-              selected: {_showInactiveTab},
-              onSelectionChanged: (selection) {
-                setState(() => _showInactiveTab = selection.first);
+              selected: _showInactiveTab,
+              onSelected: (value) {
+                setState(() => _showInactiveTab = value);
               },
             ),
             if (_showInactiveTab && inactiveGoals.isNotEmpty) ...[
@@ -989,7 +1040,7 @@ class _ManageSavingsGoalsSheetState extends State<ManageSavingsGoalsSheet> {
                       padding: const EdgeInsets.only(right: 6),
                       child: ChoiceChip(
                         label: Text('Semua (${inactiveGoals.length})'),
-                        visualDensity: VisualDensity.compact,
+                        showCheckmark: false,
                         selected: _inactiveFilter == null,
                         onSelected: (_) =>
                             setState(() => _inactiveFilter = null),
@@ -998,22 +1049,23 @@ class _ManageSavingsGoalsSheetState extends State<ManageSavingsGoalsSheet> {
                     Padding(
                       padding: const EdgeInsets.only(right: 6),
                       child: ChoiceChip(
-                        label: Text('Dinonaktifkan manual ($manualCount)'),
-                        visualDensity: VisualDensity.compact,
+                        label: Text('Manual ($manualCount)'),
+                        showCheckmark: false,
                         selected:
-                        _inactiveFilter == SavingsInactiveReason.manual,
+                            _inactiveFilter == SavingsInactiveReason.manual,
                         onSelected: (_) => setState(
-                              () => _inactiveFilter = SavingsInactiveReason.manual,
+                          () => _inactiveFilter = SavingsInactiveReason.manual,
                         ),
                       ),
                     ),
                     ChoiceChip(
                       label: Text('Tercapai 100% ($completedCount)'),
-                      visualDensity: VisualDensity.compact,
+                      showCheckmark: false,
                       selected:
-                      _inactiveFilter == SavingsInactiveReason.completed,
+                          _inactiveFilter == SavingsInactiveReason.completed,
                       onSelected: (_) => setState(
-                            () => _inactiveFilter = SavingsInactiveReason.completed,
+                        () =>
+                            _inactiveFilter = SavingsInactiveReason.completed,
                       ),
                     ),
                   ],
@@ -1023,27 +1075,27 @@ class _ManageSavingsGoalsSheetState extends State<ManageSavingsGoalsSheet> {
             const SizedBox(height: 12),
             Flexible(
               child: visibleList.isEmpty
-                  ? Padding(
-                padding: const EdgeInsets.symmetric(vertical: 28),
-                child: Text(
-                  _showInactiveTab
-                      ? 'Tidak ada target tabungan nonaktif yang sesuai filter.'
-                      : 'Tidak ada target tabungan aktif. Buat target baru '
-                      'atau aktifkan kembali target manual dari tab Nonaktif.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurfaceVariant,
-                  ),
-                ),
-              )
+                  ? LaciSurfaceCard(
+                      borderRadius: 20,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 30,
+                      ),
+                      child: Text(
+                        _showInactiveTab
+                            ? 'Tidak ada target tabungan nonaktif yang sesuai filter.'
+                            : 'Tidak ada target tabungan aktif. Buat target baru '
+                                'atau aktifkan kembali target manual dari tab Nonaktif.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    )
                   : ListView.builder(
-                shrinkWrap: true,
-                itemCount: visibleList.length,
-                itemBuilder: (context, index) =>
-                    _buildGoalCard(context, visibleList[index], now),
-              ),
+                      shrinkWrap: true,
+                      itemCount: visibleList.length,
+                      itemBuilder: (context, index) =>
+                          _buildGoalCard(context, visibleList[index], now),
+                    ),
             ),
           ],
         ),

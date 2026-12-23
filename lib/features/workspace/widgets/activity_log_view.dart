@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/laci_theme.dart';
+import '../../../core/laci_widgets.dart';
 import '../data/workspace_repository.dart';
 import '../models/workspace_models.dart';
 
@@ -79,7 +81,7 @@ class _ActivityLogViewState extends State<ActivityLogView> {
           ),
           FilledButton.icon(
             onPressed: () => Navigator.pop(ctx, true),
-            icon: const Icon(Icons.restore_from_trash, size: 18),
+            icon: const Icon(Icons.restore_from_trash_rounded, size: 18),
             label: const Text('Pulihkan'),
           ),
         ],
@@ -111,7 +113,7 @@ class _ActivityLogViewState extends State<ActivityLogView> {
   Future<void> _confirmAndDeleteLog(ActivityLogItem item) async {
     final warning = item.canRestore
         ? 'Hapus log ini? Cadangan data untuk fitur Pulihkan pada aktivitas ini '
-        'akan ikut terhapus permanen dan tidak dapat dipulihkan lagi.'
+            'akan ikut terhapus permanen dan tidak dapat dipulihkan lagi.'
         : 'Hapus log aktivitas ini secara permanen?';
 
     final confirmed = await showDialog<bool>(
@@ -126,7 +128,7 @@ class _ActivityLogViewState extends State<ActivityLogView> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(ctx).colorScheme.error,
+              backgroundColor: LaciColors.danger,
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Hapus'),
@@ -161,7 +163,7 @@ class _ActivityLogViewState extends State<ActivityLogView> {
     final restorableCount = _logs.where((l) => l.canRestore).length;
     final extraNote = restorableCount > 0
         ? '\n\nTermasuk $restorableCount log yang masih menyimpan cadangan pemulihan — '
-        'data tersebut tidak akan dapat dipulihkan lagi.'
+            'data tersebut tidak akan dapat dipulihkan lagi.'
         : '';
 
     final confirmed = await showDialog<bool>(
@@ -170,7 +172,7 @@ class _ActivityLogViewState extends State<ActivityLogView> {
         title: const Text('Bersihkan Semua Log'),
         content: Text(
           'Hapus semua (${_logs.length}) log aktivitas di ruang ini secara permanen?'
-              '$extraNote',
+          '$extraNote',
         ),
         actions: [
           TextButton(
@@ -179,7 +181,7 @@ class _ActivityLogViewState extends State<ActivityLogView> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(ctx).colorScheme.error,
+              backgroundColor: LaciColors.danger,
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Hapus Semua'),
@@ -212,36 +214,36 @@ class _ActivityLogViewState extends State<ActivityLogView> {
   IconData _actionIcon(String action) {
     switch (action) {
       case 'create':
-        return Icons.add_circle_outline;
+        return Icons.add_circle_outline_rounded;
       case 'update':
         return Icons.edit_outlined;
       case 'delete':
-        return Icons.delete_outline;
+        return Icons.delete_outline_rounded;
       case 'restore':
-        return Icons.restore;
+        return Icons.restore_rounded;
       case 'join':
         return Icons.person_add_alt_1_outlined;
       case 'leave':
-        return Icons.logout;
+        return Icons.logout_rounded;
       default:
-        return Icons.history;
+        return Icons.history_rounded;
     }
   }
 
-  Color _actionColor(String action, ColorScheme colorScheme) {
+  (Color fg, Color bg) _actionPalette(String action) {
     switch (action) {
       case 'create':
       case 'join':
-        return Colors.green.shade700;
+        return (LaciColors.positiveDark, LaciColors.positiveSoft);
       case 'delete':
       case 'leave':
-        return Colors.red.shade700;
+        return (LaciColors.dangerDark, LaciColors.dangerSoft);
       case 'restore':
-        return Colors.teal.shade700;
+        return (LaciColors.orangeDark, LaciColors.orangeSoft);
       case 'update':
-        return Colors.blue.shade700;
+        return (LaciColors.info, LaciColors.infoSoft);
       default:
-        return colorScheme.primary;
+        return (LaciColors.ink, LaciColors.surfaceMuted);
     }
   }
 
@@ -255,167 +257,182 @@ class _ActivityLogViewState extends State<ActivityLogView> {
     return 'Aplikasi';
   }
 
-  Widget _buildLogCard(ActivityLogItem item, ColorScheme colorScheme) {
-    final color = _actionColor(item.action, colorScheme);
+  Widget _buildLogCard(ActivityLogItem item) {
+    final (fg, bg) = _actionPalette(item.action);
     final isItemBusy = _busyLogId == item.id;
     final disableActions = isItemBusy || _isClearing;
     final showRestore = item.canRestore && widget.canEdit;
     final showDelete = widget.isOwner;
     final showFooter = item.isRestored || showRestore || showDelete;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CircleAvatar(
-                  backgroundColor: color.withValues(alpha: 0.12),
-                  child: Icon(_actionIcon(item.action), color: color),
+    return LaciSurfaceCard(
+      borderRadius: 20,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(13),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.summary,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${item.actorName} · ${_moduleLabel(item.module)} · '
-                            '${_sourceLabel(item.source)} · '
-                            '${formatDateTime(item.createdAt)}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
+                child: Icon(_actionIcon(item.action), color: fg, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.summary,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${item.actorName} · ${_moduleLabel(item.module)} · '
+                      '${_sourceLabel(item.source)} · '
+                      '${formatDateTime(item.createdAt)}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            if (showFooter) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.end,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  if (item.isRestored)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.teal.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.check_circle_outline,
-                            size: 14,
-                            color: Colors.teal.shade700,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            item.restoredByName != null
-                                ? 'Dipulihkan · ${item.restoredByName}'
-                                : 'Dipulihkan',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
-                                ?.copyWith(
-                              color: Colors.teal.shade700,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (showRestore)
-                    OutlinedButton.icon(
-                      onPressed: disableActions
-                          ? null
-                          : () => _confirmAndRestore(item),
-                      style: OutlinedButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      icon: isItemBusy
-                          ? const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                          : const Icon(Icons.restore_from_trash, size: 16),
-                      label: const Text('Pulihkan'),
-                    ),
-                  if (showDelete)
-                    TextButton.icon(
-                      onPressed: disableActions
-                          ? null
-                          : () => _confirmAndDeleteLog(item),
-                      style: TextButton.styleFrom(
-                        foregroundColor: colorScheme.error,
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      icon: const Icon(Icons.delete_outline, size: 16),
-                      label: const Text('Hapus'),
-                    ),
-                ],
               ),
             ],
+          ),
+          if (showFooter) ...[
+            const SizedBox(height: 10),
+            const Divider(height: 1),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                if (item.isRestored)
+                  LaciPillBadge(
+                    icon: Icons.check_circle_outline_rounded,
+                    label: item.restoredByName != null
+                        ? 'Dipulihkan · ${item.restoredByName}'
+                        : 'Dipulihkan',
+                    backgroundColor: LaciColors.positiveSoft,
+                    textColor: LaciColors.positiveDark,
+                  ),
+                if (showRestore)
+                  OutlinedButton.icon(
+                    onPressed:
+                        disableActions ? null : () => _confirmAndRestore(item),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                    ),
+                    icon: isItemBusy
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: LaciColors.ink,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.restore_from_trash_rounded,
+                            size: 16,
+                          ),
+                    label: const Text('Pulihkan'),
+                  ),
+                if (showDelete)
+                  TextButton.icon(
+                    onPressed: disableActions
+                        ? null
+                        : () => _confirmAndDeleteLog(item),
+                    style: TextButton.styleFrom(
+                      foregroundColor: LaciColors.danger,
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                    ),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                    label: const Text('Hapus'),
+                  ),
+              ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(color: LaciColors.ink),
+      );
     }
 
     if (_error != null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.cloud_off, size: 44, color: colorScheme.error),
-              const SizedBox(height: 12),
-              Text(
-                'Gagal memuat aktivitas',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 6),
-              Text(_error!, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: () {
-                  setState(() {
-                    _isLoading = true;
-                    _error = null;
-                  });
-                  _loadLogs();
-                },
-                icon: const Icon(Icons.refresh),
-                label: const Text('Coba Lagi'),
-              ),
-            ],
+          child: LaciSurfaceCard(
+            borderRadius: 24,
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: const BoxDecoration(
+                    color: LaciColors.dangerSoft,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.cloud_off_rounded,
+                    size: 26,
+                    color: LaciColors.danger,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Gagal memuat aktivitas',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      _isLoading = true;
+                      _error = null;
+                    });
+                    _loadLogs();
+                  },
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: const Text('Coba Lagi'),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -423,71 +440,106 @@ class _ActivityLogViewState extends State<ActivityLogView> {
 
     return Column(
       children: [
-        if (_isClearing) const LinearProgressIndicator(),
+        if (_isClearing)
+          const LinearProgressIndicator(
+            color: LaciColors.orangeDeep,
+            backgroundColor: LaciColors.surfaceMuted,
+            minHeight: 3,
+          ),
         Expanded(
           child: RefreshIndicator(
+            color: LaciColors.ink,
             onRefresh: _loadLogs,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
               children: [
                 Row(
                   children: [
                     Text(
-                      'Aktivitas',
+                      'Riwayat Aktivitas',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                          ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      '${_logs.length} log',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    LaciPillBadge(
+                      label: '${_logs.length} log',
+                      backgroundColor: LaciColors.surface,
+                      textColor: LaciColors.inkSecondary,
                     ),
                     if (!widget.canEdit) ...[
-                      const SizedBox(width: 8),
-                      const Chip(
-                        label: Text('Hanya lihat'),
-                        visualDensity: VisualDensity.compact,
+                      const SizedBox(width: 6),
+                      const LaciPillBadge(
+                        label: 'Hanya lihat',
+                        backgroundColor: LaciColors.orangeSoft,
+                        textColor: LaciColors.orangeDark,
                       ),
                     ],
                     const Spacer(),
-                    IconButton(
+                    LaciHeaderIconButton(
+                      icon: Icons.refresh_rounded,
                       tooltip: 'Segarkan',
-                      icon: const Icon(Icons.refresh),
+                      size: 38,
                       onPressed: _isClearing ? null : _loadLogs,
                     ),
-                    if (widget.isOwner && _logs.isNotEmpty)
-                      IconButton(
+                    if (widget.isOwner && _logs.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      LaciHeaderIconButton(
+                        icon: Icons.delete_sweep_outlined,
                         tooltip: 'Bersihkan Semua Log',
-                        icon: Icon(
-                          Icons.delete_sweep_outlined,
-                          color: colorScheme.error,
-                        ),
+                        iconColor: LaciColors.danger,
+                        size: 38,
                         onPressed: _isClearing ? null : _confirmAndClearAll,
                       ),
+                    ],
                   ],
                 ),
-                const SizedBox(height: 8),
-                if (_logs.isEmpty) ...[
-                  const SizedBox(height: 64),
-                  Icon(
-                    Icons.history,
-                    size: 48,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Belum ada aktivitas di ruang ini.',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                const SizedBox(height: 12),
+                if (_logs.isEmpty)
+                  LaciSurfaceCard(
+                    borderRadius: 22,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 42,
                     ),
-                  ),
-                ] else
-                  ..._logs.map((item) => _buildLogCard(item, colorScheme)),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: const BoxDecoration(
+                            color: LaciColors.surfaceMuted,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.history_rounded,
+                            size: 28,
+                            color: LaciColors.inkSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Belum ada aktivitas di ruang ini.',
+                          textAlign: TextAlign.center,
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Setiap perubahan dompet, transaksi, atau tabungan '
+                          'akan tercatat otomatis di sini.',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  ..._logs.map(_buildLogCard),
               ],
             ),
           ),

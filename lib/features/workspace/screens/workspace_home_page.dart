@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/laci_theme.dart';
+import '../../../core/laci_widgets.dart';
 import '../../ai_assistant/screens/ai_assistant_page.dart';
 import '../../cash_tracker/screens/cash_tracker_page.dart';
 import '../../savings/screens/savings_page.dart';
@@ -227,51 +229,76 @@ class _WorkspaceHomePageState extends State<WorkspaceHomePage> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        backgroundColor: LaciColors.background,
+        body: Center(
+          child: CircularProgressIndicator(color: LaciColors.ink),
+        ),
       );
     }
 
     if (_loadError != null || _activeWorkspace == null) {
       return Scaffold(
+        backgroundColor: LaciColors.background,
         appBar: AppBar(
-          title: const Text('Laci'),
+          title: const Text(
+            'Laci',
+            style: TextStyle(fontWeight: FontWeight.w800),
+          ),
           actions: [
-            IconButton(
-              tooltip: 'Keluar Akun',
-              icon: const Icon(Icons.logout),
-              onPressed: _repository.signOut,
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: LaciHeaderIconButton(
+                icon: Icons.logout_rounded,
+                tooltip: 'Keluar Akun',
+                onPressed: _repository.signOut,
+              ),
             ),
           ],
         ),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.cloud_off,
-                  size: 48,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  _loadError ?? 'Belum ada ruang aktif pada akun ini.',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: () {
-                    setState(() {
-                      _isLoading = true;
-                      _loadError = null;
-                    });
-                    _loadInitial();
-                  },
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Coba Lagi'),
-                ),
-              ],
+            child: LaciSurfaceCard(
+              borderRadius: 24,
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: const BoxDecoration(
+                      color: LaciColors.dangerSoft,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.cloud_off_rounded,
+                      size: 28,
+                      color: LaciColors.danger,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    _loadError ?? 'Belum ada ruang aktif pada akun ini.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: LaciColors.inkSecondary,
+                        ),
+                  ),
+                  const SizedBox(height: 18),
+                  FilledButton.icon(
+                    onPressed: () {
+                      setState(() {
+                        _isLoading = true;
+                        _loadError = null;
+                      });
+                      _loadInitial();
+                    },
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Coba Lagi'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -288,22 +315,21 @@ class _WorkspaceHomePageState extends State<WorkspaceHomePage> {
 
     final destinations = <NavigationDestination>[
       ...activeModules.map(
-            (mod) => NavigationDestination(
+        (mod) => NavigationDestination(
           icon: Icon(mod.icon),
           selectedIcon: Icon(mod.selectedIcon),
           label: mod.navLabel,
         ),
       ),
       const NavigationDestination(
-        icon: Icon(Icons.history),
-        selectedIcon: Icon(Icons.history),
+        icon: Icon(Icons.history_rounded),
+        selectedIcon: Icon(Icons.history_rounded),
         label: 'Aktivitas',
       ),
     ];
 
-    final safeIndex = _selectedTabIndex >= destinations.length
-        ? 0
-        : _selectedTabIndex;
+    final safeIndex =
+        _selectedTabIndex >= destinations.length ? 0 : _selectedTabIndex;
     final isActivityTab = safeIndex == activeModules.length;
 
     Widget body;
@@ -360,83 +386,183 @@ class _WorkspaceHomePageState extends State<WorkspaceHomePage> {
       }
     }
 
+    final greetingName = firstNameOf(_profile?.displayName);
+    final headerDate = formatFriendlyHeaderDate(DateTime.now());
+    final avatarInitial = (_profile?.displayName.trim().isNotEmpty ?? false)
+        ? _profile!.displayName.trim()[0].toUpperCase()
+        : 'L';
+
     return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 8,
-        title: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: _openSwitcher,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(workspace.categoryOption.icon, size: 22),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: LaciColors.background,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            // Header hangat bergaya layar utama referensi: sapaan + tanggal + tombol pengaturan & profil
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              workspace.name,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Halo, $greetingName!',
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.6,
+                                color: LaciColors.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              headerDate,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: LaciColors.inkSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      LaciHeaderIconButton(
+                        icon: workspace.isPersonal
+                            ? Icons.tune_rounded
+                            : Icons.group_outlined,
+                        tooltip: workspace.isPersonal
+                            ? 'Pengaturan Laci & WhatsApp'
+                            : 'Kelola Ruang & Grup WhatsApp',
+                        onPressed: _openWorkspaceSettings,
+                      ),
+                      const SizedBox(width: 8),
+                      Tooltip(
+                        message: 'Akun & WhatsApp Pribadi',
+                        child: Material(
+                          color: LaciColors.ink,
+                          borderRadius: BorderRadius.circular(14),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: _openAccountSheet,
+                            child: SizedBox(
+                              width: 42,
+                              height: 42,
+                              child: Center(
+                                child: Text(
+                                  avatarInitial,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                          const Icon(Icons.keyboard_arrow_down, size: 20),
-                        ],
-                      ),
-                      Text(
-                        '${workspace.categoryOption.label} · ${workspace.roleLabel}',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurfaceVariant,
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  // Pill pemilih ruang/laci agar orang awam langsung paham bisa berganti ruang
+                  Material(
+                    color: LaciColors.surface,
+                    borderRadius: BorderRadius.circular(999),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: _openSwitcher,
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: LaciColors.border.withValues(alpha: 0.9),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 24,
+                              height: 24,
+                              decoration: const BoxDecoration(
+                                color: LaciColors.surfaceMuted,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                workspace.categoryOption.icon,
+                                size: 14,
+                                color: LaciColors.ink,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                workspace.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: LaciColors.ink,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              '· ${workspace.roleLabel}',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: LaciColors.inkSecondary,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              size: 18,
+                              color: LaciColors.inkSecondary,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
+            if (_isBusy)
+              const LinearProgressIndicator(
+                color: LaciColors.orangeDeep,
+                backgroundColor: LaciColors.surfaceMuted,
+                minHeight: 3,
+              ),
+            Expanded(child: body),
+          ],
+        ),
+      ),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: LaciColors.surface,
+          border: Border(
+            top: BorderSide(color: LaciColors.divider, width: 1),
           ),
         ),
-        actions: [
-          IconButton(
-            tooltip: workspace.isPersonal
-                ? 'Pengaturan Laci & WhatsApp'
-                : 'Kelola Ruang & Grup WhatsApp',
-            icon: Icon(
-              workspace.isPersonal ? Icons.tune_outlined : Icons.group_outlined,
-            ),
-            onPressed: _openWorkspaceSettings,
-          ),
-          IconButton(
-            tooltip: 'Akun & WhatsApp Pribadi',
-            icon: const Icon(Icons.account_circle_outlined),
-            onPressed: _openAccountSheet,
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          if (_isBusy) const LinearProgressIndicator(),
-          Expanded(child: body),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: safeIndex,
-        onDestinationSelected: (index) {
-          setState(() => _selectedTabIndex = index);
-        },
-        destinations: destinations,
+        child: NavigationBar(
+          selectedIndex: safeIndex,
+          onDestinationSelected: (index) {
+            setState(() => _selectedTabIndex = index);
+          },
+          destinations: destinations,
+        ),
       ),
     );
   }
@@ -455,37 +581,46 @@ class _ModulePlaceholderView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final spaceLabel = isPersonal ? 'laci' : 'ruang';
 
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircleAvatar(
-              radius: 34,
-              backgroundColor: colorScheme.primaryContainer,
-              child: Icon(module.icon, size: 32, color: colorScheme.primary),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              module.labelFor(isPersonal: isPersonal),
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
+        child: LaciSurfaceCard(
+          borderRadius: 24,
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: const BoxDecoration(
+                  color: LaciColors.orangeSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  module.icon,
+                  size: 30,
+                  color: LaciColors.orangeDark,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Modul ini telah aktif di $spaceLabel "$workspaceName" dan akan '
-                  'tersedia pada pembaruan berikutnya.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+              const SizedBox(height: 16),
+              Text(
+                module.labelFor(isPersonal: isPersonal),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-            ),
-          ],
+              const SizedBox(height: 8),
+              Text(
+                'Modul ini telah aktif di $spaceLabel "$workspaceName" dan akan '
+                'tersedia pada pembaruan berikutnya.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: LaciColors.inkSecondary,
+                    ),
+              ),
+            ],
+          ),
         ),
       ),
     );

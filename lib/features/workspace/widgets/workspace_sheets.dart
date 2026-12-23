@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/laci_theme.dart';
+import '../../../core/laci_widgets.dart';
 import '../data/workspace_repository.dart';
 import '../models/workspace_models.dart';
 
@@ -79,7 +81,7 @@ class _WorkspaceFormDialogState extends State<WorkspaceFormDialog> {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       setState(
-            () => _errorText = isPersonal
+        () => _errorText = isPersonal
             ? 'Nama laci tidak boleh kosong.'
             : 'Nama ruang tidak boleh kosong.',
       );
@@ -87,7 +89,7 @@ class _WorkspaceFormDialogState extends State<WorkspaceFormDialog> {
     }
     if (_selectedModules.isEmpty) {
       setState(
-            () => _errorText = isPersonal
+        () => _errorText = isPersonal
             ? 'Pilih minimal 1 fitur untuk laci ini.'
             : 'Pilih minimal 1 fitur untuk ruang ini.',
       );
@@ -117,6 +119,7 @@ class _WorkspaceFormDialogState extends State<WorkspaceFormDialog> {
     final isPersonal = widget.existing?.isPersonal ?? false;
 
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       title: Text(
         isPersonal
             ? 'Ubah Laci Pribadi'
@@ -135,7 +138,6 @@ class _WorkspaceFormDialogState extends State<WorkspaceFormDialog> {
                 hintText: isPersonal
                     ? 'Contoh: Laci Pribadi'
                     : 'Contoh: Tabungan Liburan',
-                border: const OutlineInputBorder(),
               ),
             ),
             if (!isPersonal) ...[
@@ -149,10 +151,16 @@ class _WorkspaceFormDialogState extends State<WorkspaceFormDialog> {
                 spacing: 8,
                 runSpacing: 6,
                 children: WorkspaceCategoryOption.sharedOptions.map((option) {
+                  final selected = _selectedCategory == option.id;
                   return ChoiceChip(
-                    avatar: Icon(option.icon, size: 18),
+                    avatar: Icon(
+                      option.icon,
+                      size: 16,
+                      color: selected ? Colors.white : LaciColors.ink,
+                    ),
+                    showCheckmark: false,
                     label: Text(option.label),
-                    selected: _selectedCategory == option.id,
+                    selected: selected,
                     onSelected: (_) => _selectCategory(option),
                   );
                 }).toList(),
@@ -176,27 +184,34 @@ class _WorkspaceFormDialogState extends State<WorkspaceFormDialog> {
 
                 return FilterChip(
                   label: Text(label),
+                  labelStyle: TextStyle(
+                    color: !mod.isReady
+                        ? LaciColors.inkTertiary
+                        : (selected ? Colors.white : LaciColors.ink),
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    fontSize: 13,
+                  ),
                   selected: selected,
                   onSelected: !mod.isReady
                       ? null
                       : (value) {
-                    setState(() {
-                      if (value) {
-                        _selectedModules.add(mod.id);
-                      } else {
-                        _selectedModules.remove(mod.id);
-                      }
-                      _errorText = null;
-                    });
-                  },
+                          setState(() {
+                            if (value) {
+                              _selectedModules.add(mod.id);
+                            } else {
+                              _selectedModules.remove(mod.id);
+                            }
+                            _errorText = null;
+                          });
+                        },
                 );
               }).toList(),
             ),
             if (_errorText != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                _errorText!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              const SizedBox(height: 12),
+              LaciNoticeBox(
+                message: _errorText!,
+                icon: Icons.error_outline_rounded,
               ),
             ],
           ],
@@ -248,24 +263,27 @@ class _JoinWorkspaceDialogState extends State<JoinWorkspaceDialog> {
       title: const Text('Gabung Ruang Bersama'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Text(
+            'Minta kode undangan dari pemilik ruang, lalu masukkan di bawah ini.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
           TextField(
             controller: _codeController,
             textCapitalization: TextCapitalization.characters,
             decoration: const InputDecoration(
               labelText: 'Kode Undangan',
               hintText: 'Contoh: A1B2C3D4',
-              border: OutlineInputBorder(),
+              prefixIcon: Icon(Icons.key_outlined),
             ),
           ),
           if (_errorText != null) ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                _errorText!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+            const SizedBox(height: 10),
+            LaciNoticeBox(
+              message: _errorText!,
+              icon: Icons.error_outline_rounded,
             ),
           ],
         ],
@@ -302,21 +320,21 @@ class WorkspaceSwitcherSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.of(context).padding.bottom + 16;
-    final colorScheme = Theme.of(context).colorScheme;
+    final bottomPadding = MediaQuery.of(context).padding.bottom + 18;
 
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 20, 16, bottomPadding),
+        padding: EdgeInsets.fromLTRB(16, 4, 16, bottomPadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Pilih Ruang Laci',
-              style: Theme.of(context).textTheme.titleLarge,
+            LaciSheetHeader(
+              title: 'Pilih Ruang Laci',
+              subtitle: 'Ketuk ruang untuk berpindah tampilan',
+              onClose: () => Navigator.pop(context),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Flexible(
               child: ListView.builder(
                 shrinkWrap: true,
@@ -324,23 +342,77 @@ class WorkspaceSwitcherSheet extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final ws = workspaces[index];
                   final isSelected = ws.id == activeWorkspaceId;
-                  return Card(
-                    color: isSelected ? colorScheme.primaryContainer : null,
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      leading: Icon(ws.categoryOption.icon),
-                      title: Text(ws.name),
-                      subtitle: Text(
-                        '${ws.categoryOption.label} · ${ws.roleLabel}'
-                            '${ws.isGroupLinked ? ' · WhatsApp terhubung' : ''}',
-                      ),
-                      trailing: isSelected
-                          ? Icon(Icons.check_circle, color: colorScheme.primary)
-                          : null,
-                      onTap: () {
-                        Navigator.pop(context);
-                        onSelect(ws);
-                      },
+                  return LaciSurfaceCard(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    borderRadius: 20,
+                    color: isSelected
+                        ? LaciColors.surface
+                        : LaciColors.surface.withValues(alpha: 0.9),
+                    borderColor:
+                        isSelected ? LaciColors.ink : LaciColors.border,
+                    borderWidth: isSelected ? 1.5 : 0.8,
+                    onTap: () {
+                      Navigator.pop(context);
+                      onSelect(ws);
+                    },
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? LaciColors.ink
+                                : LaciColors.surfaceMuted,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Icon(
+                            ws.categoryOption.icon,
+                            size: 20,
+                            color: isSelected ? Colors.white : LaciColors.ink,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                ws.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 15,
+                                  color: LaciColors.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${ws.categoryOption.label} · ${ws.roleLabel}'
+                                '${ws.isGroupLinked ? ' · WhatsApp terhubung' : ''}',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (isSelected)
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            color: LaciColors.positive,
+                            size: 22,
+                          )
+                        else
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: LaciColors.inkTertiary,
+                            size: 20,
+                          ),
+                      ],
                     ),
                   );
                 },
@@ -350,24 +422,30 @@ class WorkspaceSwitcherSheet extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      onCreate();
-                    },
-                    icon: const Icon(Icons.add),
-                    label: const Text('Buat Ruang'),
+                  child: SizedBox(
+                    height: 50,
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        onCreate();
+                      },
+                      icon: const Icon(Icons.add_rounded, size: 19),
+                      label: const Text('Buat Ruang'),
+                    ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      onJoin();
-                    },
-                    icon: const Icon(Icons.group_add_outlined),
-                    label: const Text('Gunakan Kode'),
+                  child: SizedBox(
+                    height: 50,
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        onJoin();
+                      },
+                      icon: const Icon(Icons.group_add_outlined, size: 18),
+                      label: const Text('Pakai Kode'),
+                    ),
                   ),
                 ),
               ],
@@ -497,92 +575,146 @@ class _AccountProfileSheetState extends State<AccountProfileSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding =
-        MediaQuery.of(context).viewInsets.bottom +
-            MediaQuery.of(context).padding.bottom +
-            16;
+    final bottomPadding = MediaQuery.of(context).viewInsets.bottom +
+        MediaQuery.of(context).padding.bottom +
+        18;
     final email = widget.repository.currentUserEmail ?? '-';
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(16, 20, 16, bottomPadding),
+      padding: EdgeInsets.fromLTRB(16, 4, 16, bottomPadding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Akun Saya', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 4),
-          Text(
-            email,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+          LaciSheetHeader(
+            title: 'Akun Saya',
+            subtitle: email,
+            onClose: () => Navigator.pop(context),
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _nameController,
-                  enabled: !_isBusy,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Nama Tampilan',
-                    border: OutlineInputBorder(),
-                  ),
+          LaciSurfaceCard(
+            borderRadius: 22,
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Profil Tampilan',
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
-              ),
-              const SizedBox(width: 8),
-              FilledButton(
-                onPressed: _isBusy ? null : _saveName,
-                child: const Text('Simpan'),
-              ),
-            ],
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _nameController,
+                        enabled: !_isBusy,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          labelText: 'Nama Tampilan',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    FilledButton(
+                      onPressed: _isBusy ? null : _saveName,
+                      child: const Text('Simpan'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 20),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+          const SizedBox(height: 12),
+          LaciSurfaceCard(
+            borderRadius: 22,
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: _waLink.isLinked
+                            ? LaciColors.positiveSoft
+                            : LaciColors.surfaceMuted,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        size: 17,
+                        color: _waLink.isLinked
+                            ? LaciColors.positiveDark
+                            : LaciColors.inkSecondary,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Verifikasi WhatsApp Pribadi',
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                    ),
+                    if (!_isLoadingWa)
+                      LaciPillBadge(
+                        label: _waLink.isLinked ? 'Terhubung' : 'Belum',
+                        backgroundColor: _waLink.isLinked
+                            ? LaciColors.positiveSoft
+                            : LaciColors.orangeSoft,
+                        textColor: _waLink.isLinked
+                            ? LaciColors.positiveDark
+                            : LaciColors.orangeDark,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                if (_isLoadingWa)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Center(
+                      child: CircularProgressIndicator(color: LaciColors.ink),
+                    ),
+                  )
+                else ...[
                   Text(
-                    'Verifikasi WhatsApp Pribadi',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    _waLink.isLinked
+                        ? 'Terhubung ke: ${_waLink.whatsappJid}'
+                        : 'Hubungkan WhatsApp Anda agar bisa mencatat langsung dari grup.',
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
-                  const SizedBox(height: 6),
-                  if (_isLoadingWa)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Center(child: CircularProgressIndicator()),
-                    )
-                  else ...[
-                    Text(
-                      _waLink.isLinked
-                          ? 'Status: Terhubung (${_waLink.whatsappJid})'
-                          : 'Status: Belum terhubung',
-                    ),
-                    const SizedBox(height: 8),
-                    if (_waLink.linkCode != null &&
-                        _waLink.linkCode!.isNotEmpty) ...[
-                      Row(
+                  const SizedBox(height: 10),
+                  if (_waLink.linkCode != null &&
+                      _waLink.linkCode!.isNotEmpty) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: LaciColors.surfaceSoft,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: LaciColors.border),
+                      ),
+                      child: Row(
                         children: [
                           Expanded(
                             child: SelectableText(
                               _waLink.linkCode!,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1.5,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 2.0,
+                                color: LaciColors.ink,
+                                fontFeatures: [FontFeature.tabularFigures()],
                               ),
                             ),
                           ),
                           IconButton(
                             tooltip: 'Salin kode',
-                            icon: const Icon(Icons.copy),
+                            icon: const Icon(Icons.copy_rounded, size: 18),
                             onPressed: () => _copyText(
                               _waLink.linkCode!,
                               'Kode verifikasi WhatsApp',
@@ -590,36 +722,41 @@ class _AccountProfileSheetState extends State<AccountProfileSheet> {
                           ),
                         ],
                       ),
-                    ] else
-                      const Text('Kode sudah terpakai atau belum dibuat.'),
-                    const SizedBox(height: 4),
+                    ),
+                  ] else
                     Text(
-                      'Kirim "verif <KODE>" ke bot WhatsApp Laci agar akun Anda dikenali di grup.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                      'Kode sudah terpakai atau belum dibuat.',
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: _isBusy ? null : _regenerateWaCode,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Buat Kode Baru'),
-                    ),
-                  ],
+                  const SizedBox(height: 8),
+                  Text(
+                    'Kirim "verif <KODE>" ke bot WhatsApp Laci agar akun Anda dikenali di grup.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: _isBusy ? null : _regenerateWaCode,
+                    icon: const Icon(Icons.refresh_rounded, size: 17),
+                    label: const Text('Buat Kode Baru'),
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
           const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: _isBusy ? null : _signOut,
-            icon: Icon(
-              Icons.logout,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            label: Text(
-              'Keluar Akun',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+          SizedBox(
+            height: 50,
+            child: OutlinedButton.icon(
+              onPressed: _isBusy ? null : _signOut,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: LaciColors.danger,
+                side: BorderSide(
+                  color: LaciColors.danger.withValues(alpha: 0.35),
+                ),
+                backgroundColor: LaciColors.dangerSoft.withValues(alpha: 0.5),
+              ),
+              icon: const Icon(Icons.logout_rounded, size: 18),
+              label: const Text('Keluar Akun'),
             ),
           ),
         ],
@@ -729,7 +866,7 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
       setState(() => _isBusy = false);
       _showSnack(
         '${_workspace.isPersonal ? 'Gagal mengubah laci' : 'Gagal mengubah ruang'}: '
-            '${WorkspaceRepository.friendlyError(error)}',
+        '${WorkspaceRepository.friendlyError(error)}',
       );
     }
   }
@@ -738,7 +875,7 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
     setState(() => _isBusy = true);
     try {
       final code =
-      await widget.repository.regenerateGroupLinkCode(_workspace.id);
+          await widget.repository.regenerateGroupLinkCode(_workspace.id);
       if (!mounted) return;
       setState(() {
         _groupCode = code;
@@ -890,7 +1027,7 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
         title: const Text('Hapus Ruang Bersama'),
         content: Text(
           'Hapus "${_workspace.name}" beserta seluruh dompet, transaksi, '
-              'target tabungan, dan riwayat aktivitas di dalamnya? Tindakan ini tidak dapat dibatalkan.',
+          'target tabungan, dan riwayat aktivitas di dalamnya? Tindakan ini tidak dapat dibatalkan.',
         ),
         actions: [
           TextButton(
@@ -899,7 +1036,7 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(ctx).colorScheme.error,
+              backgroundColor: LaciColors.danger,
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Hapus'),
@@ -926,134 +1063,170 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.of(context).padding.bottom + 16;
+    final bottomPadding = MediaQuery.of(context).padding.bottom + 18;
     final currentUid = widget.repository.currentUserId;
-    final colorScheme = Theme.of(context).colorScheme;
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(16, 20, 16, bottomPadding),
+      padding: EdgeInsets.fromLTRB(16, 4, 16, bottomPadding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Icon(_workspace.categoryOption.icon),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _workspace.name,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    Text(
-                      '${_workspace.categoryOption.label} · ${_workspace.roleLabel}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (_workspace.isOwner)
-                IconButton(
-                  tooltip: _workspace.isPersonal
-                      ? 'Ubah Laci Pribadi'
-                      : 'Ubah ruang',
-                  icon: const Icon(Icons.edit_outlined),
-                  onPressed: _isBusy ? null : _editWorkspace,
-                ),
-            ],
+          LaciSheetHeader(
+            title: _workspace.name,
+            subtitle:
+                '${_workspace.categoryOption.label} · ${_workspace.roleLabel}',
+            onClose: () => Navigator.pop(context),
+            trailing: _workspace.isOwner
+                ? LaciHeaderIconButton(
+                    icon: Icons.edit_outlined,
+                    tooltip: _workspace.isPersonal
+                        ? 'Ubah Laci Pribadi'
+                        : 'Ubah ruang',
+                    size: 38,
+                    onPressed: _isBusy ? null : _editWorkspace,
+                  )
+                : null,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Wrap(
             spacing: 6,
             runSpacing: 6,
             children: _workspace.enabledModules.map((id) {
               final label = AppModuleOption.fromId(id)
-                  ?.labelFor(isPersonal: _workspace.isPersonal) ??
+                      ?.labelFor(isPersonal: _workspace.isPersonal) ??
                   id;
-              return Chip(
-                label: Text(label),
-                visualDensity: VisualDensity.compact,
+              return LaciPillBadge(
+                label: label,
+                backgroundColor: LaciColors.surface,
+                textColor: LaciColors.ink,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 6,
+                ),
               );
             }).toList(),
           ),
           if (!_workspace.isPersonal &&
               _workspace.isOwner &&
               _workspace.inviteCode != null) ...[
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                title: const Text('Kode Undangan Anggota'),
-                subtitle: SelectableText(
-                  _workspace.inviteCode!,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
+            const SizedBox(height: 14),
+            LaciSurfaceCard(
+              borderRadius: 22,
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Kode Undangan Anggota',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 6),
+                        SelectableText(
+                          _workspace.inviteCode!,
+                          style: const TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 2.0,
+                            color: LaciColors.ink,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                trailing: IconButton(
-                  tooltip: 'Salin kode undangan',
-                  icon: const Icon(Icons.copy),
-                  onPressed: () =>
-                      _copyText(_workspace.inviteCode!, 'Kode undangan'),
-                ),
+                  LaciHeaderIconButton(
+                    icon: Icons.copy_rounded,
+                    tooltip: 'Salin kode undangan',
+                    backgroundColor: LaciColors.surfaceSoft,
+                    onPressed: () =>
+                        _copyText(_workspace.inviteCode!, 'Kode undangan'),
+                  ),
+                ],
               ),
             ),
           ],
           if (_workspace.isOwner) ...[
             const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+            LaciSurfaceCard(
+              borderRadius: 22,
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _workspace.isPersonal
+                              ? 'Grup WhatsApp Pribadi'
+                              : 'Grup WhatsApp Ruang',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      ),
+                      LaciPillBadge(
+                        label: _workspace.isGroupLinked ? 'Terhubung' : 'Belum',
+                        backgroundColor: _workspace.isGroupLinked
+                            ? LaciColors.positiveSoft
+                            : LaciColors.orangeSoft,
+                        textColor: _workspace.isGroupLinked
+                            ? LaciColors.positiveDark
+                            : LaciColors.orangeDark,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (_workspace.isGroupLinked) ...[
                     Text(
-                      _workspace.isPersonal
-                          ? 'Grup WhatsApp Pribadi'
-                          : 'Grup WhatsApp Ruang',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      'Terhubung ke: ${_workspace.whatsappGroupJid}',
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
-                    const SizedBox(height: 6),
-                    if (_workspace.isGroupLinked) ...[
-                      Text(
-                        'Status: Terhubung (${_workspace.whatsappGroupJid})',
-                      ),
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: _isBusy ? null : _unlinkGroup,
-                        icon: const Icon(Icons.link_off),
-                        label: const Text('Lepas Grup'),
-                      ),
-                    ] else ...[
-                      const Text('Status: Belum terhubung'),
-                      const SizedBox(height: 8),
-                      if (_isLoading)
-                        const LinearProgressIndicator()
-                      else if (_groupCode != null && _groupCode!.isNotEmpty) ...[
-                        Row(
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: _isBusy ? null : _unlinkGroup,
+                      icon: const Icon(Icons.link_off_rounded, size: 17),
+                      label: const Text('Lepas Grup'),
+                    ),
+                  ] else ...[
+                    if (_isLoading)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: LinearProgressIndicator(
+                          color: LaciColors.ink,
+                          backgroundColor: LaciColors.surfaceMuted,
+                        ),
+                      )
+                    else if (_groupCode != null && _groupCode!.isNotEmpty) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: LaciColors.surfaceSoft,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: LaciColors.border),
+                        ),
+                        child: Row(
                           children: [
                             Expanded(
                               child: SelectableText(
                                 _groupCode!,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.5,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 2.0,
+                                  color: LaciColors.ink,
+                                  fontFeatures: [FontFeature.tabularFigures()],
                                 ),
                               ),
                             ),
                             IconButton(
                               tooltip: 'Salin kode grup',
-                              icon: const Icon(Icons.copy),
+                              icon: const Icon(Icons.copy_rounded, size: 18),
                               onPressed: () => _copyText(
                                 'sambung ${_groupCode!}',
                                 'Perintah tautan grup',
@@ -1061,41 +1234,42 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
                             ),
                           ],
                         ),
-                      ] else
-                        const Text('Kode tautan sudah terpakai atau belum dibuat.'),
-                      const SizedBox(height: 4),
+                      ),
+                    ] else
                       Text(
-                        'Masukkan bot WhatsApp ke grup ini, lalu kirim "sambung <KODE>".',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                        'Kode tautan sudah terpakai atau belum dibuat.',
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: _isBusy ? null : _regenerateGroupCode,
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Buat Kode Grup'),
-                      ),
-                    ],
+                    const SizedBox(height: 8),
+                    Text(
+                      'Masukkan bot WhatsApp ke grup ini, lalu kirim "sambung <KODE>".',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: _isBusy ? null : _regenerateGroupCode,
+                      icon: const Icon(Icons.refresh_rounded, size: 17),
+                      label: const Text('Buat Kode Grup'),
+                    ),
                   ],
-                ),
+                ],
               ),
             ),
           ],
           if (!_workspace.isPersonal) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             Text(
               'Anggota Ruang',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
             const SizedBox(height: 8),
             if (_isLoading)
               const Center(
                 child: Padding(
                   padding: EdgeInsets.all(16),
-                  child: CircularProgressIndicator(),
+                  child: CircularProgressIndicator(color: LaciColors.ink),
                 ),
               )
             else
@@ -1106,132 +1280,141 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
                 final isViewerRole = member.role == 'viewer';
 
                 final badgeBg = isOwnerRole
-                    ? colorScheme.primaryContainer
-                    : isViewerRole
-                    ? colorScheme.surfaceContainerHighest
-                    : colorScheme.secondaryContainer;
+                    ? LaciColors.ink
+                    : (isViewerRole
+                        ? LaciColors.surfaceMuted
+                        : LaciColors.positiveSoft);
                 final badgeFg = isOwnerRole
-                    ? colorScheme.onPrimaryContainer
-                    : isViewerRole
-                    ? colorScheme.onSurfaceVariant
-                    : colorScheme.onSecondaryContainer;
+                    ? Colors.white
+                    : (isViewerRole
+                        ? LaciColors.inkSecondary
+                        : LaciColors.positiveDark);
 
-                return Card(
+                return LaciSurfaceCard(
                   margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 4,
-                    ),
-                    leading: CircleAvatar(
-                      backgroundColor: colorScheme.primaryContainer,
-                      foregroundColor: colorScheme.onPrimaryContainer,
-                      child: const Icon(Icons.person_outline),
-                    ),
-                    title: Text(
-                      isSelf
-                          ? '${member.displayName} (Anda)'
-                          : member.displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: badgeBg,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            member.roleLabel,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
-                                ?.copyWith(
-                              color: badgeFg,
-                              fontWeight: FontWeight.w600,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  borderRadius: 18,
+                  child: Row(
+                    children: [
+                      LaciMonogramDot(
+                        label: member.displayName,
+                        size: 38,
+                        hasRing: false,
+                        backgroundColor: isOwnerRole
+                            ? LaciColors.ink
+                            : LaciColors.surfaceMuted,
+                        textColor:
+                            isOwnerRole ? Colors.white : LaciColors.ink,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isSelf
+                                  ? '${member.displayName} (Anda)'
+                                  : member.displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14.5,
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: 4),
+                            LaciPillBadge(
+                              label: member.roleLabel,
+                              backgroundColor: badgeBg,
+                              textColor: badgeFg,
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                    trailing: canManage
-                        ? PopupMenuButton<String>(
-                      tooltip: 'Kelola anggota',
-                      enabled: !_isBusy,
-                      icon: const Icon(Icons.more_vert),
-                      onSelected: (value) {
-                        if (value == 'toggle_role') {
-                          _toggleMemberRole(member);
-                        } else if (value == 'remove') {
-                          _removeMember(member);
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem<String>(
-                          value: 'toggle_role',
-                          child: Row(
-                            children: [
-                              Icon(
-                                isViewerRole
-                                    ? Icons.edit_outlined
-                                    : Icons.visibility_outlined,
-                                size: 20,
+                      if (canManage)
+                        PopupMenuButton<String>(
+                          tooltip: 'Kelola anggota',
+                          enabled: !_isBusy,
+                          icon: const Icon(Icons.more_vert_rounded),
+                          onSelected: (value) {
+                            if (value == 'toggle_role') {
+                              _toggleMemberRole(member);
+                            } else if (value == 'remove') {
+                              _removeMember(member);
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            PopupMenuItem<String>(
+                              value: 'toggle_role',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    isViewerRole
+                                        ? Icons.edit_outlined
+                                        : Icons.visibility_outlined,
+                                    size: 19,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    isViewerRole
+                                        ? 'Jadikan Anggota'
+                                        : 'Jadikan Penonton',
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 10),
-                              Text(
-                                isViewerRole
-                                    ? 'Jadikan Anggota'
-                                    : 'Jadikan Penonton',
+                            ),
+                            const PopupMenuDivider(),
+                            const PopupMenuItem<String>(
+                              value: 'remove',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.person_remove_outlined,
+                                    size: 19,
+                                    color: LaciColors.danger,
+                                  ),
+                                  SizedBox(width: 10),
+                                  Text(
+                                    'Keluarkan',
+                                    style: TextStyle(color: LaciColors.danger),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        const PopupMenuDivider(),
-                        PopupMenuItem<String>(
-                          value: 'remove',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.person_remove_outlined,
-                                size: 20,
-                                color: colorScheme.error,
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                'Keluarkan',
-                                style: TextStyle(
-                                  color: colorScheme.error,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )
-                        : null,
+                    ],
                   ),
                 );
               }),
             const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: _isBusy
-                  ? null
-                  : (_workspace.isOwner ? _deleteWorkspace : _leaveWorkspace),
-              icon: Icon(
-                _workspace.isOwner ? Icons.delete_outline : Icons.logout,
-                color: colorScheme.error,
-              ),
-              label: Text(
-                _workspace.isOwner ? 'Hapus Ruang Bersama' : 'Keluar dari Ruang',
-                style: TextStyle(color: colorScheme.error),
+            SizedBox(
+              height: 50,
+              child: OutlinedButton.icon(
+                onPressed: _isBusy
+                    ? null
+                    : (_workspace.isOwner ? _deleteWorkspace : _leaveWorkspace),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: LaciColors.danger,
+                  side: BorderSide(
+                    color: LaciColors.danger.withValues(alpha: 0.35),
+                  ),
+                  backgroundColor: LaciColors.dangerSoft.withValues(alpha: 0.5),
+                ),
+                icon: Icon(
+                  _workspace.isOwner
+                      ? Icons.delete_outline_rounded
+                      : Icons.logout_rounded,
+                  size: 18,
+                ),
+                label: Text(
+                  _workspace.isOwner
+                      ? 'Hapus Ruang Bersama'
+                      : 'Keluar dari Ruang',
+                ),
               ),
             ),
           ],

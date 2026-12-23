@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/laci_theme.dart';
+import '../../../core/laci_widgets.dart';
 import '../models/cash_models.dart';
 
 enum _ScheduleMode { plannedAmount, targetDate }
@@ -75,7 +77,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     final initialCadence = existing?.savingsCadence ?? SavingsCadence.none;
     _cadence = initialCadence;
     _targetDate =
-    initialCadence == SavingsCadence.none ? null : existing?.targetDate;
+        initialCadence == SavingsCadence.none ? null : existing?.targetDate;
 
     if (existing?.targetDate != null &&
         (existing?.plannedAmount == null || existing!.plannedAmount! <= 0)) {
@@ -158,8 +160,8 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     }
 
     final isDuplicate = widget.allWallets.any(
-          (w) =>
-      w.id != widget.existing?.id &&
+      (w) =>
+          w.id != widget.existing?.id &&
           w.name.toLowerCase() == name.toLowerCase(),
     );
     if (isDuplicate) {
@@ -187,7 +189,8 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     }
 
     final rawTarget = int.tryParse(_targetController.text.trim());
-    final targetAmount = (rawTarget != null && rawTarget > 0) ? rawTarget : null;
+    final targetAmount =
+        (rawTarget != null && rawTarget > 0) ? rawTarget : null;
 
     if (_cadence == SavingsCadence.none) {
       Navigator.pop(
@@ -210,7 +213,8 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
 
     if (_scheduleMode == _ScheduleMode.plannedAmount) {
       final rawPlanned = int.tryParse(_plannedController.text.trim());
-      plannedAmount = (rawPlanned != null && rawPlanned > 0) ? rawPlanned : null;
+      plannedAmount =
+          (rawPlanned != null && rawPlanned > 0) ? rawPlanned : null;
       targetDate = null;
     } else {
       targetDate = _targetDate;
@@ -253,7 +257,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
               decoration: const InputDecoration(
                 labelText: 'Nama Dompet',
                 hintText: 'Contoh: DANA, BCA, Tunai',
-                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -261,10 +264,15 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
               controller: _balanceController,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: laciNumberStyle(
+                context,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.3,
+              ),
               decoration: const InputDecoration(
                 labelText: 'Saldo Awal',
                 prefixText: 'Rp ',
-                border: OutlineInputBorder(),
               ),
             ),
             if (widget.enableSavingsGoals) ...[
@@ -282,7 +290,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                   labelText: 'Target Nominal',
                   hintText: 'Kosongkan jika bebas',
                   prefixText: 'Rp ',
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -292,6 +299,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                 children: SavingsCadence.values.map((cadence) {
                   return ChoiceChip(
                     label: Text(_cadenceLabel(cadence)),
+                    showCheckmark: false,
                     selected: _cadence == cadence,
                     onSelected: (_) => _onCadenceSelected(cadence),
                   );
@@ -299,21 +307,21 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
               ),
               if (isScheduled) ...[
                 const SizedBox(height: 12),
-                SegmentedButton<_ScheduleMode>(
-                  segments: const [
-                    ButtonSegment(
+                LaciPillSegment<_ScheduleMode>(
+                  options: const [
+                    LaciSegmentedOption(
                       value: _ScheduleMode.plannedAmount,
-                      label: Text('Nominal Setoran'),
+                      label: 'Nominal Setoran',
                     ),
-                    ButtonSegment(
+                    LaciSegmentedOption(
                       value: _ScheduleMode.targetDate,
-                      label: Text('Target Tanggal'),
+                      label: 'Target Tanggal',
                     ),
                   ],
-                  selected: {_scheduleMode},
-                  onSelectionChanged: (selection) {
+                  selected: _scheduleMode,
+                  onSelected: (value) {
                     setState(() {
-                      _scheduleMode = selection.first;
+                      _scheduleMode = value;
                       _errorText = null;
                       if (_scheduleMode == _ScheduleMode.plannedAmount) {
                         _targetDate = null;
@@ -333,13 +341,12 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       labelText: 'Nominal Setoran ${_cadenceLabel(_cadence)}',
                       hintText: 'Estimasi tanggal dihitung otomatis',
                       prefixText: 'Rp ',
-                      border: const OutlineInputBorder(),
                     ),
                   )
                 else ...[
                   OutlinedButton.icon(
                     onPressed: _pickTargetDate,
-                    icon: const Icon(Icons.event_outlined),
+                    icon: const Icon(Icons.event_outlined, size: 18),
                     label: Text(
                       _targetDate == null
                           ? 'Pilih Target Tanggal Tercapai'
@@ -358,10 +365,10 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
               ],
             ],
             if (_errorText != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                _errorText!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              const SizedBox(height: 12),
+              LaciNoticeBox(
+                message: _errorText!,
+                icon: Icons.error_outline_rounded,
               ),
             ],
           ],
@@ -425,27 +432,7 @@ class _ManageWalletsSheetState extends State<ManageWalletsSheet> {
     }
   }
 
-  Widget _statusBadge(BuildContext context, Wallet wallet) {
-    if (wallet.isActive) return const SizedBox.shrink();
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.orange.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        'Nonaktif',
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: Colors.orange.shade900,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-
   Widget _buildWalletCard(BuildContext context, Wallet wallet) {
-    final colorScheme = Theme.of(context).colorScheme;
     final balance = widget.getBalance(wallet.id);
     final used = widget.isUsed(wallet.id);
     final canDelete = wallet.isActive && widget.wallets.length > 1 && !used;
@@ -455,236 +442,261 @@ class _ManageWalletsSheetState extends State<ManageWalletsSheet> {
         ? ((balance / wallet.targetAmount!) * 100).clamp(0.0, 999.0)
         : 0.0;
     final progressValue =
-    showTarget ? (balance / wallet.targetAmount!).clamp(0.0, 1.0) : 0.0;
+        showTarget ? (balance / wallet.targetAmount!).clamp(0.0, 1.0) : 0.0;
     final pctText = rawPct.toStringAsFixed(0);
     final scheduleNote = widget.enableSavingsGoals &&
-        wallet.savingsCadence != SavingsCadence.none &&
-        wallet.plannedAmount != null
+            wallet.savingsCadence != SavingsCadence.none &&
+            wallet.plannedAmount != null
         ? ' · ${formatRupiah(wallet.plannedAmount!)}/${_cadenceShort(wallet.savingsCadence)}'
         : '';
 
-    return Card(
+    return LaciSurfaceCard(
       margin: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    wallet.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
+      padding: const EdgeInsets.all(16),
+      borderRadius: 20,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              LaciMonogramDot(
+                label: wallet.name,
+                size: 38,
+                hasRing: false,
+                backgroundColor: wallet.isActive
+                    ? LaciColors.ink
+                    : LaciColors.surfaceMuted,
+                textColor: wallet.isActive
+                    ? Colors.white
+                    : LaciColors.inkSecondary,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            wallet.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                              color: LaciColors.ink,
+                            ),
+                          ),
+                        ),
+                        if (!wallet.isActive) ...[
+                          const SizedBox(width: 8),
+                          const LaciPillBadge(
+                            label: 'Nonaktif',
+                            backgroundColor: LaciColors.orangeSoft,
+                            textColor: LaciColors.orangeDark,
+                          ),
+                        ],
+                      ],
                     ),
-                  ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Saldo awal: ${formatRupiah(wallet.initialBalance)}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                _statusBadge(context, wallet),
-              ],
+              ),
+              Text(
+                formatRupiah(balance),
+                style: laciNumberStyle(
+                  context,
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.3,
+                ),
+              ),
+            ],
+          ),
+          if (showTarget) ...[
+            const SizedBox(height: 10),
+            LaciTickBar(
+              progress: progressValue,
+              totalTicks: 22,
+              height: 8,
+              activeColor: LaciColors.positive,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 5),
             Text(
-              'Saldo: ${formatRupiah(balance)} · Saldo Awal: ${formatRupiah(wallet.initialBalance)}',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            if (showTarget) ...[
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: progressValue,
-                  minHeight: 5,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Target: ${formatRupiah(wallet.targetAmount!)} ($pctText% terisi)$scheduleNote',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-            if (!wallet.isActive && wallet.deactivatedAt != null) ...[
-              const SizedBox(height: 2),
-              Text(
-                'Nonaktif sejak ${formatDateTime(wallet.deactivatedAt!)}',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-            if (wallet.isActive && used) ...[
-              const SizedBox(height: 4),
-              Text(
-                'Sudah digunakan dalam transaksi · nonaktifkan untuk mengarsipkan',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-            const SizedBox(height: 8),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                if (wallet.isActive) ...[
-                  TextButton.icon(
-                    onPressed: () async {
-                      await widget.onEdit(wallet);
-                      if (mounted) setState(() {});
-                    },
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    icon: const Icon(Icons.edit_outlined, size: 16),
-                    label: const Text('Ubah'),
-                  ),
-                  if (used)
-                    OutlinedButton.icon(
-                      onPressed: () async {
-                        await widget.onSetActive(wallet, false);
-                        if (mounted) setState(() {});
-                      },
-                      style: OutlinedButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      icon: const Icon(Icons.archive_outlined, size: 16),
-                      label: const Text('Nonaktifkan'),
-                    )
-                  else
-                    TextButton.icon(
-                      onPressed: canDelete
-                          ? () async {
-                        await widget.onDelete(wallet.id);
-                        if (mounted) setState(() {});
-                      }
-                          : null,
-                      style: TextButton.styleFrom(
-                        foregroundColor: colorScheme.error,
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      icon: const Icon(Icons.delete_outline, size: 16),
-                      label: const Text('Hapus'),
-                    ),
-                ] else ...[
-                  TextButton.icon(
-                    onPressed: () => widget.onViewHistory(wallet),
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    icon: const Icon(Icons.history, size: 16),
-                    label: const Text('Riwayat'),
-                  ),
-                  FilledButton.tonalIcon(
-                    onPressed: () async {
-                      await widget.onSetActive(wallet, true);
-                      if (mounted) setState(() {});
-                    },
-                    style: FilledButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    icon: const Icon(Icons.unarchive_outlined, size: 16),
-                    label: const Text('Aktifkan'),
-                  ),
-                ],
-              ],
+              'Target: ${formatRupiah(wallet.targetAmount!)} ($pctText% terisi)$scheduleNote',
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
-        ),
+          if (!wallet.isActive && wallet.deactivatedAt != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Nonaktif sejak ${formatDateTime(wallet.deactivatedAt!)}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+          if (wallet.isActive && used) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Sudah dipakai transaksi · nonaktifkan untuk mengarsipkan.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+          const SizedBox(height: 10),
+          const Divider(height: 1),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              if (wallet.isActive) ...[
+                TextButton.icon(
+                  onPressed: () async {
+                    await widget.onEdit(wallet);
+                    if (mounted) setState(() {});
+                  },
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                  ),
+                  icon: const Icon(Icons.edit_outlined, size: 16),
+                  label: const Text('Ubah'),
+                ),
+                if (used)
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      await widget.onSetActive(wallet, false);
+                      if (mounted) setState(() {});
+                    },
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                    icon: const Icon(Icons.archive_outlined, size: 16),
+                    label: const Text('Nonaktifkan'),
+                  )
+                else
+                  TextButton.icon(
+                    onPressed: canDelete
+                        ? () async {
+                            await widget.onDelete(wallet.id);
+                            if (mounted) setState(() {});
+                          }
+                        : null,
+                    style: TextButton.styleFrom(
+                      foregroundColor: LaciColors.danger,
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                    ),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                    label: const Text('Hapus'),
+                  ),
+              ] else ...[
+                TextButton.icon(
+                  onPressed: () => widget.onViewHistory(wallet),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                  ),
+                  icon: const Icon(Icons.history_rounded, size: 16),
+                  label: const Text('Riwayat'),
+                ),
+                FilledButton.icon(
+                  onPressed: () async {
+                    await widget.onSetActive(wallet, true);
+                    if (mounted) setState(() {});
+                  },
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  icon: const Icon(Icons.unarchive_outlined, size: 16),
+                  label: const Text('Aktifkan'),
+                ),
+              ],
+            ],
+          ),
+        ],
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.of(context).padding.bottom + 16;
+    final bottomPadding = MediaQuery.of(context).padding.bottom + 18;
     final activeWallets = widget.wallets.where((w) => w.isActive).toList();
     final inactiveWallets = widget.wallets.where((w) => !w.isActive).toList();
     final visibleList = _showInactiveTab ? inactiveWallets : activeWallets;
 
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 20, 16, bottomPadding),
+        padding: EdgeInsets.fromLTRB(16, 4, 16, bottomPadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Kelola Dompet',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton.tonalIcon(
-                  onPressed: () async {
-                    await widget.onAdd();
-                    if (mounted) setState(() {});
-                  },
-                  style: FilledButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                  ),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Tambah'),
-                ),
-              ],
+            LaciSheetHeader(
+              title: 'Kelola Dompet',
+              subtitle: '${activeWallets.length} aktif · ${inactiveWallets.length} nonaktif',
+              onClose: () => Navigator.pop(context),
+              trailing: LaciHeaderIconButton(
+                icon: Icons.add_rounded,
+                tooltip: 'Tambah dompet',
+                backgroundColor: LaciColors.ink,
+                iconColor: Colors.white,
+                size: 38,
+                onPressed: () async {
+                  await widget.onAdd();
+                  if (mounted) setState(() {});
+                },
+              ),
             ),
-            const SizedBox(height: 12),
-            SegmentedButton<bool>(
-              segments: [
-                ButtonSegment(
+            const SizedBox(height: 14),
+            LaciPillSegment<bool>(
+              options: [
+                LaciSegmentedOption(
                   value: false,
-                  label: Text('Aktif (${activeWallets.length})'),
+                  label: 'Aktif (${activeWallets.length})',
                 ),
-                ButtonSegment(
+                LaciSegmentedOption(
                   value: true,
-                  label: Text('Nonaktif (${inactiveWallets.length})'),
+                  label: 'Nonaktif (${inactiveWallets.length})',
                 ),
               ],
-              selected: {_showInactiveTab},
-              onSelectionChanged: (selection) {
-                setState(() => _showInactiveTab = selection.first);
+              selected: _showInactiveTab,
+              onSelected: (value) {
+                setState(() => _showInactiveTab = value);
               },
             ),
             const SizedBox(height: 12),
             Flexible(
               child: visibleList.isEmpty
-                  ? Padding(
-                padding: const EdgeInsets.symmetric(vertical: 28),
-                child: Text(
-                  _showInactiveTab
-                      ? 'Tidak ada dompet nonaktif.'
-                      : 'Tidak ada dompet aktif. Tambahkan dompet baru atau '
-                      'aktifkan kembali dari tab Nonaktif.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurfaceVariant,
-                  ),
-                ),
-              )
+                  ? LaciSurfaceCard(
+                      borderRadius: 20,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 30,
+                      ),
+                      child: Text(
+                        _showInactiveTab
+                            ? 'Tidak ada dompet nonaktif.'
+                            : 'Tidak ada dompet aktif. Tambahkan dompet baru atau '
+                                'aktifkan kembali dari tab Nonaktif.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    )
                   : ListView.builder(
-                shrinkWrap: true,
-                itemCount: visibleList.length,
-                itemBuilder: (context, index) =>
-                    _buildWalletCard(context, visibleList[index]),
-              ),
+                      shrinkWrap: true,
+                      itemCount: visibleList.length,
+                      itemBuilder: (context, index) =>
+                          _buildWalletCard(context, visibleList[index]),
+                    ),
             ),
           ],
         ),

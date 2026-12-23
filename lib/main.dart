@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/laci_theme.dart';
 import 'features/auth/screens/auth_page.dart';
 import 'features/workspace/screens/workspace_home_page.dart';
 
@@ -22,10 +23,7 @@ class LaciApp extends StatelessWidget {
     return MaterialApp(
       title: 'Laci',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-      ),
+      theme: buildLaciTheme(),
       home: const _AuthGate(),
     );
   }

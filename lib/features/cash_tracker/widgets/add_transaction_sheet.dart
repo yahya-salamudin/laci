@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/laci_theme.dart';
+import '../../../core/laci_widgets.dart';
 import '../models/cash_models.dart';
 
 class AddTransactionSheet extends StatefulWidget {
   final List<Wallet> wallets;
   final String? initialWalletId;
+  final TransactionType initialType;
   final int Function(String walletId) getBalance;
   final ValueChanged<TransactionItem> onSave;
 
@@ -14,6 +17,7 @@ class AddTransactionSheet extends StatefulWidget {
     super.key,
     required this.wallets,
     this.initialWalletId,
+    this.initialType = TransactionType.expense,
     required this.getBalance,
     required this.onSave,
   });
@@ -44,7 +48,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   final List<String> _selectedExpenseWalletIds = [];
 
   late final List<Wallet> _activeWallets;
-  TransactionType _type = TransactionType.expense;
+  late TransactionType _type;
   DateTime _selectedDate = DateTime.now();
   String? _singleWalletId;
   String? _targetWalletId;
@@ -53,6 +57,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   @override
   void initState() {
     super.initState();
+    _type = widget.initialType;
     _activeWallets = widget.wallets.where((w) => w.isActive).toList();
     for (final w in _activeWallets) {
       _expenseAmountControllers[w.id] = TextEditingController();
@@ -149,7 +154,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         if (amount <= 0) {
           setState(() {
             _errorText =
-            'Isi nominal lebih dari 0 untuk ${_walletName(walletId)}.';
+                'Isi nominal lebih dari 0 untuk ${_walletName(walletId)}.';
           });
           return;
         }
@@ -212,6 +217,89 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     Navigator.pop(context);
   }
 
+  Widget _buildBigAmountCard({
+    required TextEditingController controller,
+    required String label,
+    String? badgeText,
+    bool autofocus = false,
+  }) {
+    return LaciSurfaceCard(
+      borderRadius: 22,
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: LaciColors.inkSecondary,
+                  ),
+                ),
+              ),
+              if (badgeText != null)
+                LaciPillBadge(
+                  label: badgeText,
+                  backgroundColor: LaciColors.surfaceMuted,
+                  textColor: LaciColors.inkSecondary,
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              const Text(
+                'Rp',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: LaciColors.inkSecondary,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: controller,
+                  autofocus: autofocus,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  onChanged: (_) => setState(() => _errorText = null),
+                  style: laciNumberStyle(
+                    context,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.9,
+                  ),
+                  decoration: const InputDecoration(
+                    hintText: '0',
+                    hintStyle: TextStyle(
+                      color: LaciColors.inkTertiary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
+                    isDense: true,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).viewInsets.bottom +
@@ -222,232 +310,352 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         : _incomeCategories;
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(16, 20, 16, bottomPadding),
+      padding: EdgeInsets.fromLTRB(16, 4, 16, bottomPadding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Tambah Transaksi',
-            style: Theme.of(context).textTheme.titleLarge,
+          LaciSheetHeader(
+            title: 'Catat Transaksi',
+            onClose: () => Navigator.pop(context),
+            trailing: LaciHeaderIconButton(
+              icon: Icons.calendar_today_outlined,
+              tooltip: 'Pilih Tanggal',
+              size: 38,
+              onPressed: _pickDate,
+            ),
           ),
-          const SizedBox(height: 12),
-          SegmentedButton<TransactionType>(
-            segments: const [
-              ButtonSegment(
+          const SizedBox(height: 16),
+          // Segmented pill bergaya lembut seperti layar tengah di referensi
+          LaciPillSegment<TransactionType>(
+            options: const [
+              LaciSegmentedOption(
                 value: TransactionType.expense,
-                label: Text('Keluar'),
+                label: 'Keluar',
               ),
-              ButtonSegment(
+              LaciSegmentedOption(
                 value: TransactionType.income,
-                label: Text('Masuk'),
+                label: 'Masuk',
               ),
-              ButtonSegment(
+              LaciSegmentedOption(
                 value: TransactionType.transfer,
-                label: Text('Transfer'),
+                label: 'Transfer',
               ),
             ],
-            selected: {_type},
-            onSelectionChanged: (selection) {
+            selected: _type,
+            onSelected: (value) {
               setState(() {
-                _type = selection.first;
+                _type = value;
                 _errorText = null;
               });
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           if (_type == TransactionType.expense) ...[
-            Text(
-              'Dompet (dapat pilih lebih dari 1)',
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: _activeWallets.map((w) {
-                final isSelected = _selectedExpenseWalletIds.contains(w.id);
-                return FilterChip(
-                  label: Text(w.name),
-                  selected: isSelected,
-                  onSelected: (selected) =>
-                      _toggleExpenseWallet(w.id, selected),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 12),
-            if (_selectedExpenseWalletIds.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  'Pilih minimal 1 dompet di atas untuk mengisi nominal.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+            LaciSurfaceCard(
+              borderRadius: 20,
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Pilih Dompet',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: LaciColors.ink,
+                          ),
+                        ),
+                      ),
+                      const LaciPillBadge(
+                        label: 'Bisa lebih dari 1',
+                        backgroundColor: LaciColors.surfaceMuted,
+                        textColor: LaciColors.inkSecondary,
+                      ),
+                    ],
                   ),
-                ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: _activeWallets.map((w) {
+                      final isSelected =
+                          _selectedExpenseWalletIds.contains(w.id);
+                      return FilterChip(
+                        label: Text(w.name),
+                        labelStyle: TextStyle(
+                          color: isSelected ? Colors.white : LaciColors.ink,
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.w500,
+                          fontSize: 13,
+                        ),
+                        showCheckmark: false,
+                        selected: isSelected,
+                        onSelected: (selected) =>
+                            _toggleExpenseWallet(w.id, selected),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            if (_selectedExpenseWalletIds.isEmpty)
+              const LaciNoticeBox(
+                message: 'Pilih minimal 1 dompet di atas untuk mengisi nominal.',
+                icon: Icons.touch_app_outlined,
+                backgroundColor: LaciColors.orangeSoft,
+                accentColor: LaciColors.orangeDark,
               )
             else
               ..._selectedExpenseWalletIds.map((walletId) {
                 final balance = widget.getBalance(walletId);
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: TextField(
-                    controller: _expenseAmountControllers[walletId],
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    onChanged: (_) => setState(() => _errorText = null),
-                    decoration: InputDecoration(
-                      labelText: 'Nominal ${_walletName(walletId)}',
-                      prefixText: 'Rp ',
-                      helperText: 'Saldo saat ini: ${formatRupiah(balance)}',
-                      border: const OutlineInputBorder(),
-                    ),
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: _buildBigAmountCard(
+                    controller: _expenseAmountControllers[walletId]!,
+                    label: 'Nominal dari ${_walletName(walletId)}',
+                    badgeText: 'Saldo ${formatRupiah(balance)}',
                   ),
                 );
               }),
             if (_selectedExpenseWalletIds.length >= 2)
-              Container(
-                margin: const EdgeInsets.only(bottom: 12),
+              LaciSurfaceCard(
+                borderRadius: 18,
+                color: LaciColors.surfaceSoft,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(8),
+                  horizontal: 16,
+                  vertical: 12,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Total Pengeluaran (${_selectedExpenseWalletIds.length} dompet)',
-                      style: Theme.of(context).textTheme.bodyMedium,
+                      'Total (${_selectedExpenseWalletIds.length} dompet)',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: LaciColors.inkSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     Text(
                       formatRupiah(_expenseSplitTotal),
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
+                      style: laciNumberStyle(
+                        context,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
                       ),
                     ),
                   ],
                 ),
               ),
           ] else ...[
-            TextField(
+            _buildBigAmountCard(
               controller: _singleAmountController,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (_) => setState(() => _errorText = null),
-              decoration: const InputDecoration(
-                labelText: 'Nominal',
-                prefixText: 'Rp ',
-                border: OutlineInputBorder(),
+              label: _type == TransactionType.transfer
+                  ? 'Nominal Transfer'
+                  : 'Nominal Pemasukan',
+              badgeText: _singleWalletId != null
+                  ? 'Saldo ${formatRupiah(widget.getBalance(_singleWalletId!))}'
+                  : null,
+            ),
+            const SizedBox(height: 10),
+            LaciSurfaceCard(
+              borderRadius: 20,
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _type == TransactionType.transfer
+                        ? 'Dari Dompet (Asal)'
+                        : 'Masuk ke Dompet',
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: LaciColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: _activeWallets.map((w) {
+                      return ChoiceChip(
+                        label: Text(w.name),
+                        showCheckmark: false,
+                        selected: _singleWalletId == w.id,
+                        onSelected: (_) {
+                          setState(() {
+                            _singleWalletId = w.id;
+                            _errorText = null;
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                  if (_type == TransactionType.transfer) ...[
+                    const SizedBox(height: 14),
+                    const Divider(height: 1),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Ke Dompet (Tujuan)',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: LaciColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: _activeWallets.map((w) {
+                        return ChoiceChip(
+                          label: Text(w.name),
+                          showCheckmark: false,
+                          selected: _targetWalletId == w.id,
+                          onSelected: (_) {
+                            setState(() {
+                              _targetWalletId = w.id;
+                              _errorText = null;
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ],
               ),
             ),
-            const SizedBox(height: 12),
-            Text(
-              _type == TransactionType.transfer ? 'Dompet Asal' : 'Dompet',
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: _activeWallets.map((w) {
-                return ChoiceChip(
-                  label: Text(w.name),
-                  selected: _singleWalletId == w.id,
-                  onSelected: (_) {
-                    setState(() {
-                      _singleWalletId = w.id;
-                      _errorText = null;
-                    });
-                  },
-                );
-              }).toList(),
-            ),
-            if (_type == TransactionType.transfer) ...[
-              const SizedBox(height: 12),
-              Text(
-                'Dompet Tujuan',
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: _activeWallets.map((w) {
-                  return ChoiceChip(
-                    label: Text(w.name),
-                    selected: _targetWalletId == w.id,
-                    onSelected: (_) {
-                      setState(() {
-                        _targetWalletId = w.id;
-                        _errorText = null;
-                      });
-                    },
-                  );
-                }).toList(),
-              ),
-            ],
           ],
           if (_type != TransactionType.transfer) ...[
-            const SizedBox(height: 12),
-            TextField(
-              controller: _categoryController,
-              decoration: const InputDecoration(
-                labelText: 'Kategori',
-                hintText: 'Ketik kategori atau pilih di bawah',
-                border: OutlineInputBorder(),
+            const SizedBox(height: 10),
+            LaciSurfaceCard(
+              borderRadius: 20,
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Kategori',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: LaciColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _categoryController,
+                    decoration: const InputDecoration(
+                      hintText: 'Ketik kategori atau pilih di bawah',
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: quickCategories.map((cat) {
+                      final active = _categoryController.text.trim() == cat;
+                      return ChoiceChip(
+                        label: Text(cat),
+                        showCheckmark: false,
+                        selected: active,
+                        onSelected: (_) {
+                          setState(() => _categoryController.text = cat);
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: quickCategories.map((cat) {
-                return ActionChip(
-                  label: Text(cat),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () {
-                    setState(() => _categoryController.text = cat);
-                  },
-                );
-              }).toList(),
-            ),
           ],
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _pickDate,
-            icon: const Icon(Icons.calendar_today, size: 18),
-            label: Text(
-              'Tanggal: ${formatShortDate(_selectedDate, includeYear: true)}',
-            ),
-            style: OutlinedButton.styleFrom(
-              alignment: Alignment.centerLeft,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _noteController,
-            decoration: const InputDecoration(
-              labelText: 'Catatan',
-              hintText: 'Contoh: Makan siang',
-              border: OutlineInputBorder(),
+          const SizedBox(height: 10),
+          LaciSurfaceCard(
+            borderRadius: 20,
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: _pickDate,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: LaciColors.surfaceSoft,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: LaciColors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.calendar_today_outlined,
+                          size: 17,
+                          color: LaciColors.inkSecondary,
+                        ),
+                        const SizedBox(width: 10),
+                        const Text(
+                          'Tanggal',
+                          style: TextStyle(
+                            color: LaciColors.inkSecondary,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          formatShortDate(_selectedDate, includeYear: true),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                            color: LaciColors.ink,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          size: 18,
+                          color: LaciColors.inkTertiary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _noteController,
+                  decoration: const InputDecoration(
+                    labelText: 'Catatan (Opsional)',
+                    hintText: 'Contoh: Makan siang',
+                  ),
+                ),
+              ],
             ),
           ),
           if (_errorText != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              _errorText!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            const SizedBox(height: 12),
+            LaciNoticeBox(
+              message: _errorText!,
+              icon: Icons.error_outline_rounded,
             ),
           ],
           const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _submit,
-            child: const Text('Simpan Transaksi'),
+          SizedBox(
+            height: 54,
+            child: FilledButton(
+              onPressed: _submit,
+              child: const Text('Simpan Transaksi'),
+            ),
           ),
         ],
       ),

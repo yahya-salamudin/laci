@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/laci_theme.dart';
+
 class AiMarkdownBody extends StatelessWidget {
   final String data;
   final TextStyle? baseStyle;
@@ -82,10 +84,10 @@ class AiMarkdownBody extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(10),
+            color: LaciColors.surfaceSoft,
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.7),
+              color: LaciColors.border,
             ),
           ),
           child: SingleChildScrollView(
@@ -104,21 +106,21 @@ class AiMarkdownBody extends StatelessWidget {
       case _MdBlockType.blockquote:
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+          padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
           decoration: BoxDecoration(
-            border: Border(
-              left: BorderSide(color: colorScheme.primary, width: 3),
+            border: const Border(
+              left: BorderSide(color: LaciColors.orangeDeep, width: 3),
             ),
-            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+            color: LaciColors.orangeSoft.withValues(alpha: 0.45),
             borderRadius: const BorderRadius.only(
-              topRight: Radius.circular(8),
-              bottomRight: Radius.circular(8),
+              topRight: Radius.circular(10),
+              bottomRight: Radius.circular(10),
             ),
           ),
           child: AiMarkdownBody(
             data: block.text,
             baseStyle: baseStyle.copyWith(
-              color: colorScheme.onSurfaceVariant,
+              color: LaciColors.inkSecondary,
             ),
           ),
         );
