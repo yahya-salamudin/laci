@@ -269,7 +269,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
               'akan muncul lagi di halaman utama.'
               : 'Nonaktifkan dompet "${wallet.name}"? Saldo dan riwayat '
               'khusus dompet ini tidak akan tampil di halaman utama, namun '
-              'tetap bisa dibuka lewat menu Nonaktif.',
+              'tetap dapat dibuka melalui menu Nonaktif.',
         ),
         actions: [
           TextButton(
@@ -316,8 +316,8 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
     final walletName = _walletName(walletId);
     if (CashCalculator.isWalletUsed(walletId, _transactions)) {
       _showSnack(
-        'Dompet "$walletName" memiliki riwayat transaksi sehingga tidak bisa '
-            'dihapus. Nonaktifkan dompet saja.',
+        'Dompet "$walletName" memiliki riwayat transaksi sehingga tidak dapat '
+            'dihapus. Silakan nonaktifkan dompet ini.',
       );
       return;
     }
@@ -327,8 +327,8 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
       builder: (ctx) => AlertDialog(
         title: const Text('Hapus Dompet'),
         content: Text(
-          'Hapus dompet "$walletName"? Data masih bisa dipulihkan dari tab '
-              'Aktivitas selama log-nya belum dihapus.',
+          'Hapus dompet "$walletName"? Data masih dapat dipulihkan dari tab '
+              'Aktivitas selama log terkait belum dihapus.',
         ),
         actions: [
           TextButton(
@@ -360,7 +360,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
         _isSyncing = false;
       });
       widget.onActivityChanged?.call();
-      _showSnack('Dompet dihapus. Bisa dipulihkan lewat tab Aktivitas.');
+      _showSnack('Dompet dihapus. Data dapat dipulihkan melalui tab Aktivitas.');
     } catch (error) {
       if (!mounted) return;
       setState(() => _isSyncing = false);
@@ -396,7 +396,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
         title: const Text('Hapus Transaksi'),
         content: Text(
           'Hapus transaksi "$desc" (${formatRupiah(tx.totalAmount)})? '
-              'Data masih bisa dipulihkan dari tab Aktivitas selama log-nya belum dihapus.',
+              'Data masih dapat dipulihkan dari tab Aktivitas selama log terkait belum dihapus.',
         ),
         actions: [
           TextButton(
@@ -424,7 +424,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
       await _loadData();
       if (!mounted) return;
       widget.onActivityChanged?.call();
-      _showSnack('Transaksi dihapus. Bisa dipulihkan lewat tab Aktivitas.');
+      _showSnack('Transaksi dihapus. Data dapat dipulihkan melalui tab Aktivitas.');
     } catch (error) {
       if (!mounted) return;
       setState(() => _isSyncing = false);
@@ -542,7 +542,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
                     visualDensity: VisualDensity.compact,
                   ),
                   icon: const Icon(Icons.unarchive_outlined, size: 16),
-                  label: const Text('Aktifkan Lagi'),
+                  label: const Text('Aktifkan Kembali'),
                 ),
               ),
             ],
@@ -726,7 +726,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Gagal memuat data dari Supabase',
+                'Gagal memuat data',
                 style: Theme.of(context).textTheme.titleMedium,
                 textAlign: TextAlign.center,
               ),

@@ -78,7 +78,7 @@ enum SavingsInactiveReason {
   String get label {
     switch (this) {
       case SavingsInactiveReason.manual:
-        return 'Dinonaktifkan paksa';
+        return 'Dinonaktifkan manual';
       case SavingsInactiveReason.completed:
         return 'Tercapai 100%';
     }
@@ -140,7 +140,7 @@ class SavingsGoal {
       isActive && targetAmount > 0 && completedAt != null;
 
   String get inactiveReasonLabel =>
-      inactiveReason?.label ?? 'Dinonaktifkan paksa';
+      inactiveReason?.label ?? 'Dinonaktifkan manual';
 
   bool isReachedTarget(int currentAmount) =>
       targetAmount > 0 && currentAmount >= targetAmount;

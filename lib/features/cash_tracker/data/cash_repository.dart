@@ -65,7 +65,7 @@ class CashRepository {
       entityType: 'wallet',
       entityId: wallet.id,
       summary:
-      'Menambah dompet ${wallet.name} (awal ${formatRupiah(wallet.initialBalance)})',
+      'Menambah dompet ${wallet.name} (saldo awal ${formatRupiah(wallet.initialBalance)})',
     );
     return wallet;
   }
@@ -103,7 +103,7 @@ class CashRepository {
       entityType: 'wallet',
       entityId: wallet.id,
       summary:
-      'Mengubah dompet ${wallet.name} (awal ${formatRupiah(wallet.initialBalance)})',
+      'Mengubah dompet ${wallet.name} (saldo awal ${formatRupiah(wallet.initialBalance)})',
     );
     return wallet;
   }
@@ -233,15 +233,15 @@ class CashRepository {
   static String friendlyError(Object error) {
     if (error is PostgrestException) {
       if (error.code == '42501') {
-        return 'Peran kamu di ruang ini hanya bisa melihat data.';
+        return 'Peran Anda di ruang ini hanya dapat melihat data.';
       }
       if (error.code == '23505') {
-        return 'Nama dompet sudah dipakai di ruang ini.';
+        return 'Nama dompet sudah digunakan di ruang ini.';
       }
       if (error.code == '23503') {
         return error.message.toLowerCase().contains('nonaktifkan')
             ? error.message
-            : 'Dompet masih dipakai di riwayat transaksi.';
+            : 'Dompet masih digunakan pada riwayat transaksi.';
       }
       if (error.code == '22023') {
         return error.message;

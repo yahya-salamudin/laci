@@ -82,7 +82,7 @@ class _SavingsPageState extends State<SavingsPage> {
       if (autoDeactivated > 0) {
         widget.onActivityChanged?.call();
         _showSnack(
-          '$autoDeactivated target nabung otomatis dinonaktifkan karena '
+          '$autoDeactivated target tabungan otomatis dinonaktifkan karena '
               'sudah tercapai 100% selama 1 minggu.',
         );
       }
@@ -203,8 +203,8 @@ class _SavingsPageState extends State<SavingsPage> {
   Future<void> _confirmAndDeleteGoal(SavingsGoal goal) async {
     if (SavingsCalculator.isGoalUsed(goal.id, _entries)) {
       _showSnack(
-        'Target "${goal.name}" sudah memiliki riwayat sehingga tidak bisa '
-            'dihapus. Nonaktifkan target saja.',
+        'Target "${goal.name}" sudah memiliki riwayat sehingga tidak dapat '
+            'dihapus. Silakan nonaktifkan target ini.',
       );
       return;
     }
@@ -212,10 +212,10 @@ class _SavingsPageState extends State<SavingsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hapus Target Nabung'),
+        title: const Text('Hapus Target Tabungan'),
         content: Text(
           'Hapus "${goal.name}"? Target ini belum memiliki riwayat setor atau '
-              'tarik. Data masih bisa dipulihkan dari tab Aktivitas selama log-nya '
+              'tarik. Data masih dapat dipulihkan dari tab Aktivitas selama log terkait '
               'belum dihapus.',
         ),
         actions: [
@@ -246,7 +246,7 @@ class _SavingsPageState extends State<SavingsPage> {
         _isSyncing = false;
       });
       widget.onActivityChanged?.call();
-      _showSnack('Target dihapus. Bisa dipulihkan lewat tab Aktivitas.');
+      _showSnack('Target dihapus. Data dapat dipulihkan melalui tab Aktivitas.');
     } catch (error) {
       if (!mounted) return;
       setState(() => _isSyncing = false);
@@ -267,7 +267,7 @@ class _SavingsPageState extends State<SavingsPage> {
       if (!SavingsCalculator.isGoalUsed(goal.id, _entries)) {
         _showSnack(
           'Target "${goal.name}" belum memiliki riwayat setor/tarik. '
-              'Gunakan fitur Hapus saja.',
+              'Gunakan fitur Hapus.',
         );
         return;
       }
@@ -276,16 +276,16 @@ class _SavingsPageState extends State<SavingsPage> {
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text(
-            isReached ? 'Arsipkan Target Tercapai' : 'Nonaktifkan Target Nabung',
+            isReached ? 'Arsipkan Target Tercapai' : 'Nonaktifkan Target Tabungan',
           ),
           content: Text(
             isReached
                 ? 'Target "${goal.name}" sudah mencapai 100%. Jika dinonaktifkan, '
                 'target akan masuk ke arsip "Tercapai 100%" dan tidak dapat '
                 'diaktifkan kembali. Lanjutkan?'
-                : 'Nonaktifkan "${goal.name}"? Target tidak bisa menerima setor '
+                : 'Nonaktifkan "${goal.name}"? Target tidak dapat menerima setor '
                 'atau tarik baru, namun seluruh riwayat tetap tersimpan di tab '
-                'Nonaktif. Kamu bisa mengaktifkannya kembali selama belum '
+                'Nonaktif. Anda dapat mengaktifkannya kembali selama belum '
                 'mencapai 100%.',
           ),
           actions: [
@@ -315,7 +315,7 @@ class _SavingsPageState extends State<SavingsPage> {
         builder: (ctx) => AlertDialog(
           title: const Text('Aktifkan Kembali Target'),
           content: Text(
-            'Aktifkan kembali "${goal.name}" agar bisa menerima catatan '
+            'Aktifkan kembali "${goal.name}" agar dapat menerima catatan '
                 'setor dan tarik lagi?',
           ),
           actions: [
@@ -392,7 +392,7 @@ class _SavingsPageState extends State<SavingsPage> {
   }) {
     final activeGoals = _goals.where((g) => g.isActive).toList();
     if (activeGoals.isEmpty) {
-      _showSnack('Tidak ada target nabung aktif.');
+      _showSnack('Tidak ada target tabungan aktif.');
       return;
     }
 
@@ -460,7 +460,7 @@ class _SavingsPageState extends State<SavingsPage> {
         title: const Text('Hapus Catatan'),
         content: Text(
           'Hapus $label ${formatRupiah(entry.amount)} pada "$goalName"? '
-              'Data masih bisa dipulihkan dari tab Aktivitas selama log-nya belum dihapus.',
+              'Data masih dapat dipulihkan dari tab Aktivitas selama log terkait belum dihapus.',
         ),
         actions: [
           TextButton(
@@ -492,7 +492,7 @@ class _SavingsPageState extends State<SavingsPage> {
       if (!mounted) return;
       setState(() => _isSyncing = false);
       widget.onActivityChanged?.call();
-      _showSnack('Catatan dihapus. Bisa dipulihkan lewat tab Aktivitas.');
+      _showSnack('Catatan dihapus. Data dapat dipulihkan melalui tab Aktivitas.');
     } catch (error) {
       if (!mounted) return;
       setState(() => _isSyncing = false);
@@ -582,7 +582,7 @@ class _SavingsPageState extends State<SavingsPage> {
       final days = goal.daysUntilAutoDeactivate(now: now) ?? 0;
       final label = days <= 0
           ? '100% · segera nonaktif'
-          : '100% · nonaktif dlm $days hr';
+          : '100% · nonaktif dalam $days hari';
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
@@ -909,7 +909,7 @@ class _SavingsPageState extends State<SavingsPage> {
                     child: Text(
                       canReactivate
                           ? 'Riwayat bersifat arsip selama nonaktif.'
-                          : 'Target sudah 100% sehingga tidak dapat diaktifkan kembali.',
+                          : 'Target sudah mencapai 100% sehingga tidak dapat diaktifkan kembali.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: canReactivate
                             ? colorScheme.onSurfaceVariant
@@ -1221,7 +1221,7 @@ class _SavingsPageState extends State<SavingsPage> {
     final contributions = widget.isPersonal
         ? const <MemberContribution>[]
         : SavingsCalculator.summarizeByMember(visibleEntries);
-    final pageTitle = widget.isPersonal ? 'Target Nabung' : 'Nabung Bareng';
+    final pageTitle = widget.isPersonal ? 'Target Tabungan' : 'Tabungan Bersama';
 
     return Column(
       children: [
@@ -1256,7 +1256,7 @@ class _SavingsPageState extends State<SavingsPage> {
                     ),
                     if (widget.canEdit)
                       IconButton(
-                        tooltip: 'Kelola Target Nabung',
+                        tooltip: 'Kelola Target Tabungan',
                         icon: const Icon(Icons.savings_outlined),
                         onPressed: _openManageGoalsSheet,
                       ),
@@ -1278,8 +1278,8 @@ class _SavingsPageState extends State<SavingsPage> {
                         children: [
                           Text(
                             widget.isPersonal
-                                ? 'Belum ada target nabung di Laci Pribadi.'
-                                : 'Belum ada target nabung bareng di ruang ini.',
+                                ? 'Belum ada target tabungan di Laci Pribadi.'
+                                : 'Belum ada target tabungan bersama di ruang ini.',
                             textAlign: TextAlign.center,
                           ),
                           if (widget.canEdit) ...[
@@ -1353,7 +1353,7 @@ class _SavingsPageState extends State<SavingsPage> {
                         child: Column(
                           children: [
                             const Text(
-                              'Semua target nabung sedang nonaktif.',
+                              'Semua target tabungan sedang nonaktif.',
                               textAlign: TextAlign.center,
                             ),
                             if (widget.canEdit) ...[

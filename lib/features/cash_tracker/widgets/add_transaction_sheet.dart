@@ -433,7 +433,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
             controller: _noteController,
             decoration: const InputDecoration(
               labelText: 'Catatan',
-              hintText: 'Contoh: Beli makan siang',
+              hintText: 'Contoh: Makan siang',
               border: OutlineInputBorder(),
             ),
           ),

@@ -120,7 +120,7 @@ class _WorkspaceFormDialogState extends State<WorkspaceFormDialog> {
       title: Text(
         isPersonal
             ? 'Ubah Laci Pribadi'
-            : (isEdit ? 'Ubah Ruang Bareng' : 'Buat Ruang Bareng'),
+            : (isEdit ? 'Ubah Ruang Bersama' : 'Buat Ruang Bersama'),
       ),
       content: SingleChildScrollView(
         child: Column(
@@ -172,7 +172,7 @@ class _WorkspaceFormDialogState extends State<WorkspaceFormDialog> {
                 final displayLabel = mod.labelFor(isPersonal: isPersonal);
                 final label = mod.isReady
                     ? displayLabel
-                    : '$displayLabel (segera)';
+                    : '$displayLabel (Segera Hadir)';
 
                 return FilterChip(
                   label: Text(label),
@@ -245,7 +245,7 @@ class _JoinWorkspaceDialogState extends State<JoinWorkspaceDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Gabung Ruang Bareng'),
+      title: const Text('Gabung Ruang Bersama'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -332,7 +332,7 @@ class WorkspaceSwitcherSheet extends StatelessWidget {
                       title: Text(ws.name),
                       subtitle: Text(
                         '${ws.categoryOption.label} · ${ws.roleLabel}'
-                            '${ws.isGroupLinked ? ' · WA aktif' : ''}',
+                            '${ws.isGroupLinked ? ' · WhatsApp terhubung' : ''}',
                       ),
                       trailing: isSelected
                           ? Icon(Icons.check_circle, color: colorScheme.primary)
@@ -367,7 +367,7 @@ class WorkspaceSwitcherSheet extends StatelessWidget {
                       onJoin();
                     },
                     icon: const Icon(Icons.group_add_outlined),
-                    label: const Text('Pakai Kode'),
+                    label: const Text('Gunakan Kode'),
                   ),
                 ),
               ],
@@ -435,7 +435,7 @@ class _AccountProfileSheetState extends State<AccountProfileSheet> {
       if (!mounted) return;
       setState(() => _isLoadingWa = false);
       _showSnack(
-        'Gagal memuat status WA: ${WorkspaceRepository.friendlyError(error)}',
+        'Gagal memuat status WhatsApp: ${WorkspaceRepository.friendlyError(error)}',
       );
     }
   }
@@ -475,7 +475,7 @@ class _AccountProfileSheetState extends State<AccountProfileSheet> {
         );
         _isBusy = false;
       });
-      _showSnack('Kode verifikasi WA baru dibuat.');
+      _showSnack('Kode verifikasi WhatsApp baru telah dibuat.');
     } catch (error) {
       if (!mounted) return;
       setState(() => _isBusy = false);
@@ -585,7 +585,7 @@ class _AccountProfileSheetState extends State<AccountProfileSheet> {
                             icon: const Icon(Icons.copy),
                             onPressed: () => _copyText(
                               _waLink.linkCode!,
-                              'Kode verifikasi WA',
+                              'Kode verifikasi WhatsApp',
                             ),
                           ),
                         ],
@@ -594,7 +594,7 @@ class _AccountProfileSheetState extends State<AccountProfileSheet> {
                       const Text('Kode sudah terpakai atau belum dibuat.'),
                     const SizedBox(height: 4),
                     Text(
-                      'Kirim "verif <KODE>" ke bot WA Laci agar akunmu dikenali di grup.',
+                      'Kirim "verif <KODE>" ke bot WhatsApp Laci agar akun Anda dikenali di grup.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -744,7 +744,7 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
         _groupCode = code;
         _isBusy = false;
       });
-      _showSnack('Kode sambung grup WA baru dibuat.');
+      _showSnack('Kode tautan grup WhatsApp baru telah dibuat.');
     } catch (error) {
       if (!mounted) return;
       setState(() => _isBusy = false);
@@ -887,10 +887,10 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hapus Ruang Bareng'),
+        title: const Text('Hapus Ruang Bersama'),
         content: Text(
           'Hapus "${_workspace.name}" beserta seluruh dompet, transaksi, '
-              'target nabung, dan riwayat aktivitas di dalamnya? Tindakan ini tidak bisa dibatalkan.',
+              'target tabungan, dan riwayat aktivitas di dalamnya? Tindakan ini tidak dapat dibatalkan.',
         ),
         actions: [
           TextButton(
@@ -1056,16 +1056,16 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
                               icon: const Icon(Icons.copy),
                               onPressed: () => _copyText(
                                 'sambung ${_groupCode!}',
-                                'Perintah sambung grup',
+                                'Perintah tautan grup',
                               ),
                             ),
                           ],
                         ),
                       ] else
-                        const Text('Kode sambung sudah terpakai atau belum dibuat.'),
+                        const Text('Kode tautan sudah terpakai atau belum dibuat.'),
                       const SizedBox(height: 4),
                       Text(
-                        'Masukkan bot WA ke grup ini lalu kirim "sambung <KODE>".',
+                        'Masukkan bot WhatsApp ke grup ini, lalu kirim "sambung <KODE>".',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -1130,7 +1130,7 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
                     ),
                     title: Text(
                       isSelf
-                          ? '${member.displayName} (Kamu)'
+                          ? '${member.displayName} (Anda)'
                           : member.displayName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1230,7 +1230,7 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
                 color: colorScheme.error,
               ),
               label: Text(
-                _workspace.isOwner ? 'Hapus Ruang Bareng' : 'Keluar dari Ruang',
+                _workspace.isOwner ? 'Hapus Ruang Bersama' : 'Keluar dari Ruang',
                 style: TextStyle(color: colorScheme.error),
               ),
             ),

@@ -488,7 +488,7 @@ class _ManageWalletsSheetState extends State<ManageWalletsSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Saldo: ${formatRupiah(balance)} · Awal: ${formatRupiah(wallet.initialBalance)}',
+              'Saldo: ${formatRupiah(balance)} · Saldo Awal: ${formatRupiah(wallet.initialBalance)}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -522,7 +522,7 @@ class _ManageWalletsSheetState extends State<ManageWalletsSheet> {
             if (wallet.isActive && used) ...[
               const SizedBox(height: 4),
               Text(
-                'Sudah dipakai transaksi · nonaktifkan untuk mengarsipkan',
+                'Sudah digunakan dalam transaksi · nonaktifkan untuk mengarsipkan',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -669,7 +669,7 @@ class _ManageWalletsSheetState extends State<ManageWalletsSheet> {
                 child: Text(
                   _showInactiveTab
                       ? 'Tidak ada dompet nonaktif.'
-                      : 'Tidak ada dompet aktif. Kamu bisa tambah baru atau '
+                      : 'Tidak ada dompet aktif. Tambahkan dompet baru atau '
                       'aktifkan kembali dari tab Nonaktif.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(

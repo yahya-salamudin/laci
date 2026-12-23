@@ -111,8 +111,8 @@ class _ActivityLogViewState extends State<ActivityLogView> {
   Future<void> _confirmAndDeleteLog(ActivityLogItem item) async {
     final warning = item.canRestore
         ? 'Hapus log ini? Cadangan data untuk fitur Pulihkan pada aktivitas ini '
-        'akan ikut terhapus permanen dan tidak bisa dipulihkan lagi.'
-        : 'Hapus log aktivitas ini secara permanen dari database?';
+        'akan ikut terhapus permanen dan tidak dapat dipulihkan lagi.'
+        : 'Hapus log aktivitas ini secara permanen?';
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -160,8 +160,8 @@ class _ActivityLogViewState extends State<ActivityLogView> {
   Future<void> _confirmAndClearAll() async {
     final restorableCount = _logs.where((l) => l.canRestore).length;
     final extraNote = restorableCount > 0
-        ? '\n\nTermasuk $restorableCount log yang masih menyimpan cadangan recycle — '
-        'data tersebut tidak akan bisa dipulihkan lagi.'
+        ? '\n\nTermasuk $restorableCount log yang masih menyimpan cadangan pemulihan — '
+        'data tersebut tidak akan dapat dipulihkan lagi.'
         : '';
 
     final confirmed = await showDialog<bool>(
@@ -252,7 +252,7 @@ class _ActivityLogViewState extends State<ActivityLogView> {
 
   String _sourceLabel(String source) {
     if (source == 'whatsapp') return 'WhatsApp';
-    return 'App';
+    return 'Aplikasi';
   }
 
   Widget _buildLogCard(ActivityLogItem item, ColorScheme colorScheme) {

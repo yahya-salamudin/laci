@@ -18,7 +18,7 @@ class AiRepository {
   String get _currentUserId {
     final uid = _client.auth.currentUser?.id;
     if (uid == null) {
-      throw const AiAssistantException('Sesi login tidak ditemukan.');
+      throw const AiAssistantException('Sesi Anda tidak ditemukan. Silakan masuk kembali.');
     }
     return uid;
   }
@@ -151,7 +151,7 @@ class AiRepository {
     if (message.isEmpty) {
       if (err.status == 401) {
         message =
-        'Akses ditolak (401). Coba login ulang atau cek opsi verifikasi JWT di Settings Edge Function.';
+        'Sesi Anda tidak valid atau telah berakhir. Silakan masuk kembali.';
       } else {
         message = err.reasonPhrase?.trim().isNotEmpty == true
             ? err.reasonPhrase!.trim()

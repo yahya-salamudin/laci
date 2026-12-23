@@ -411,15 +411,15 @@ class _WorkspaceHomePageState extends State<WorkspaceHomePage> {
         actions: [
           IconButton(
             tooltip: workspace.isPersonal
-                ? 'Pengaturan Laci & WA'
-                : 'Kelola Ruang & Grup WA',
+                ? 'Pengaturan Laci & WhatsApp'
+                : 'Kelola Ruang & Grup WhatsApp',
             icon: Icon(
               workspace.isPersonal ? Icons.tune_outlined : Icons.group_outlined,
             ),
             onPressed: _openWorkspaceSettings,
           ),
           IconButton(
-            tooltip: 'Akun & WA Pribadi',
+            tooltip: 'Akun & WhatsApp Pribadi',
             icon: const Icon(Icons.account_circle_outlined),
             onPressed: _openAccountSheet,
           ),
@@ -478,8 +478,8 @@ class _ModulePlaceholderView extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Modul ini sudah aktif di $spaceLabel "$workspaceName" dan siap '
-                  'ditambahkan pada tahap berikutnya.',
+              'Modul ini telah aktif di $spaceLabel "$workspaceName" dan akan '
+                  'tersedia pada pembaruan berikutnya.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,

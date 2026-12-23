@@ -31,16 +31,16 @@ class _AuthPageState extends State<AuthPage> {
     if (error is AuthException) {
       final msg = error.message.toLowerCase();
       if (msg.contains('invalid login credentials')) {
-        return 'Email atau password salah.';
+        return 'Email atau kata sandi salah.';
       }
       if (msg.contains('email not confirmed')) {
-        return 'Email belum dikonfirmasi. Cek inbox email kamu dulu.';
+        return 'Email belum dikonfirmasi. Silakan periksa kotak masuk email Anda terlebih dahulu.';
       }
       if (msg.contains('user already registered')) {
         return 'Email ini sudah terdaftar. Silakan masuk.';
       }
       if (msg.contains('password should be at least')) {
-        return 'Password minimal 6 karakter.';
+        return 'Kata sandi minimal 6 karakter.';
       }
       return error.message;
     }
@@ -68,7 +68,7 @@ class _AuthPageState extends State<AuthPage> {
     }
     if (password.length < 6) {
       setState(() {
-        _errorText = 'Password minimal 6 karakter.';
+        _errorText = 'Kata sandi minimal 6 karakter.';
         _infoText = null;
       });
       return;
@@ -95,7 +95,7 @@ class _AuthPageState extends State<AuthPage> {
           setState(() {
             _isLoginMode = true;
             _infoText =
-            'Akun berhasil dibuat. Cek email untuk verifikasi, lalu masuk.';
+            'Akun berhasil dibuat. Periksa email Anda untuk verifikasi, lalu masuk.';
             _isSubmitting = false;
           });
           return;
@@ -160,7 +160,7 @@ class _AuthPageState extends State<AuthPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Satu tempat untuk sekat pribadi & ruang bareng.',
+                    'Satu tempat untuk keuangan pribadi dan ruang bersama.',
                     textAlign: TextAlign.center,
                     style: textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
@@ -226,7 +226,7 @@ class _AuthPageState extends State<AuthPage> {
                               if (!_isSubmitting) _submit();
                             },
                             decoration: InputDecoration(
-                              labelText: 'Password',
+                              labelText: 'Kata Sandi',
                               prefixIcon: const Icon(Icons.lock_outline),
                               border: const OutlineInputBorder(),
                               suffixIcon: IconButton(

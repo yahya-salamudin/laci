@@ -23,13 +23,13 @@ class WorkspaceCategoryOption {
   static const List<WorkspaceCategoryOption> sharedOptions = [
     WorkspaceCategoryOption(
       id: 'savings',
-      label: 'Nabung Bareng',
+      label: 'Tabungan Bersama',
       icon: Icons.savings_outlined,
       defaultModules: ['savings'],
     ),
     WorkspaceCategoryOption(
       id: 'files',
-      label: 'File Bareng',
+      label: 'File Bersama',
       icon: Icons.folder_outlined,
       defaultModules: ['files'],
     ),
@@ -75,7 +75,7 @@ class AppModuleOption {
 
   String labelFor({required bool isPersonal}) {
     if (id == 'savings') {
-      return isPersonal ? 'Target Nabung' : 'Nabung Bareng';
+      return isPersonal ? 'Target Tabungan' : 'Tabungan Bersama';
     }
     return label;
   }
@@ -91,8 +91,8 @@ class AppModuleOption {
     ),
     AppModuleOption(
       id: 'savings',
-      label: 'Nabung Bareng',
-      navLabel: 'Nabung',
+      label: 'Tabungan Bersama',
+      navLabel: 'Tabungan',
       icon: Icons.savings_outlined,
       selectedIcon: Icons.savings,
       isReady: true,
@@ -107,7 +107,7 @@ class AppModuleOption {
     ),
     AppModuleOption(
       id: 'files',
-      label: 'File Bareng',
+      label: 'File Bersama',
       navLabel: 'File',
       icon: Icons.folder_outlined,
       selectedIcon: Icons.folder,
@@ -196,7 +196,7 @@ class Workspace {
   String get roleLabel {
     switch (role) {
       case 'owner':
-        return 'Owner';
+        return 'Pemilik';
       case 'viewer':
         return 'Penonton';
       case 'member':
@@ -222,7 +222,7 @@ class WorkspaceMember {
   String get roleLabel {
     switch (role) {
       case 'owner':
-        return 'Owner';
+        return 'Pemilik';
       case 'viewer':
         return 'Penonton';
       case 'member':

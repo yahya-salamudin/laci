@@ -115,7 +115,7 @@ class SavingsRepository {
       action: 'create',
       entityType: 'savings_goal',
       entityId: goal.id,
-      summary: 'Membuat target nabung ${goal.name}',
+      summary: 'Membuat target tabungan ${goal.name}',
     );
     return goal;
   }
@@ -150,7 +150,7 @@ class SavingsRepository {
       action: 'update',
       entityType: 'savings_goal',
       entityId: goal.id,
-      summary: 'Memperbarui target nabung ${goal.name}',
+      summary: 'Memperbarui target tabungan ${goal.name}',
     );
     return goal;
   }
@@ -175,7 +175,7 @@ class SavingsRepository {
       params: {
         'p_workspace_id': workspaceId,
         'p_goal_id': goalId,
-        'p_summary': 'Menghapus target nabung $goalName',
+        'p_summary': 'Menghapus target tabungan $goalName',
       },
     );
   }
@@ -202,10 +202,10 @@ class SavingsRepository {
 
     final map = Map<String, dynamic>.from(row);
     final uid = map['created_by']?.toString();
-    String actorName = 'Kamu';
+    String actorName = 'Anda';
     if (uid != null) {
       final names = await _fetchProfileNames([uid]);
-      actorName = names[uid] ?? 'Kamu';
+      actorName = names[uid] ?? 'Anda';
     }
 
     final entry = _entryFromMap(map, actorName);
@@ -347,10 +347,10 @@ class SavingsRepository {
   static String friendlyError(Object error) {
     if (error is PostgrestException) {
       if (error.code == '42501') {
-        return 'Akses ditolak. Peran kamu di ruang ini tidak mengizinkan aksi tersebut.';
+        return 'Akses ditolak. Peran Anda di ruang ini tidak mengizinkan aksi tersebut.';
       }
       if (error.code == '23505') {
-        return 'Nama target nabung sudah digunakan di ruang ini.';
+        return 'Nama target tabungan sudah digunakan di ruang ini.';
       }
       if (error.code == '23514') {
         return 'Data nominal atau jadwal tidak valid.';

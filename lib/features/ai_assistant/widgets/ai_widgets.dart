@@ -68,7 +68,7 @@ class AiQuotaBanner extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   'Kuota akan direset otomatis pukul 00.00 WIB. '
-                      'Kamu dapat melanjutkan percakapan setelah waktu reset.',
+                      'Anda dapat melanjutkan percakapan setelah waktu reset.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colorScheme.onErrorContainer.withValues(alpha: 0.9),
                     height: 1.35,
@@ -874,12 +874,12 @@ class AiEmptyState extends StatelessWidget {
     final hasSavings = enabledModules.contains('savings');
 
     final prompts = <String>[
-      'Ringkas kondisi keuangan ruang ini sekarang',
-      if (hasCash) 'Pengeluaran terbesar bulan ini apa aja?',
-      if (hasCash) 'Ekspor transaksi bulan ini jadi file CSV',
+      'Ringkas kondisi keuangan ruang ini',
+      if (hasCash) 'Apa saja pengeluaran terbesar bulan ini?',
+      if (hasCash) 'Ekspor transaksi bulan ini ke file CSV',
       if (hasCash && canEdit) 'Catat pengeluaran makan siang Rp25.000',
-      if (hasSavings) 'Progres semua target nabungku gimana?',
-      if (hasSavings && canEdit) 'Bantu bikin target nabung baru',
+      if (hasSavings) 'Bagaimana progres semua target tabungan saya?',
+      if (hasSavings && canEdit) 'Bantu buat target tabungan baru',
     ];
 
     final spaceLabel = isPersonal ? 'laci pribadi' : 'ruang bersama';
@@ -909,8 +909,8 @@ class AiEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Khusus baca dan bantu kelola data $spaceLabel ini. '
-                  'Setiap perubahan selalu minta konfirmasi kamu dulu.',
+              'Membaca dan membantu mengelola data $spaceLabel ini. '
+                  'Setiap perubahan selalu memerlukan konfirmasi Anda terlebih dahulu.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,

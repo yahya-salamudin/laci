@@ -235,13 +235,13 @@ class AiPendingAction {
       case 'delete_wallet':
         return 'Hapus Dompet';
       case 'add_savings_goal':
-        return 'Buat Target Nabung';
+        return 'Buat Target Tabungan';
       case 'update_savings_goal':
-        return 'Ubah Target Nabung';
+        return 'Ubah Target Tabungan';
       case 'set_savings_goal_active':
-        return 'Status Target Nabung';
+        return 'Status Target Tabungan';
       case 'delete_savings_goal':
-        return 'Hapus Target Nabung';
+        return 'Hapus Target Tabungan';
       case 'add_savings_entry':
         return 'Setor / Tarik Tabungan';
       case 'delete_savings_entry':

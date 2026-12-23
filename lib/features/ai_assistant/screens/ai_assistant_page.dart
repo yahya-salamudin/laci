@@ -232,7 +232,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
       builder: (ctx) => AlertDialog(
         title: const Text('Hapus Riwayat Chat?'),
         content: const Text(
-          'Semua pesan AI milikmu di ruang ini akan dihapus. '
+          'Semua pesan AI milik Anda di ruang ini akan dihapus. '
               'Kuota harian Asisten AI tidak ikut direset.',
         ),
         actions: [
@@ -331,7 +331,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             color: colorScheme.secondaryContainer,
             child: Text(
-              'Peran kamu di ruang ini hanya Penonton. AI tetap bisa baca data dan diskusi, tapi tidak bisa mengubah data.',
+              'Peran Anda di ruang ini adalah Penonton. AI tetap dapat membaca data dan berdiskusi, namun tidak dapat mengubah data.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSecondaryContainer,
               ),
@@ -421,7 +421,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          'Sedang mikir & ngecek data...',
+                          'Sedang memproses dan memeriksa data...',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
@@ -454,8 +454,8 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                     hintText: quotaExhausted
                         ? 'Kuota habis, reset pukul 00.00 WIB'
                         : (ws.canEdit
-                        ? 'Tanya data atau minta catat...'
-                        : 'Tanya analisis data ruang ini...'),
+                        ? 'Tanyakan data atau catat transaksi...'
+                        : 'Tanyakan analisis data ruang ini...'),
                     isDense: true,
                     filled: true,
                     fillColor: colorScheme.surfaceContainerHighest.withValues(

@@ -13,7 +13,7 @@ class WorkspaceRepository {
   String get currentUserId {
     final id = _client.auth.currentUser?.id;
     if (id == null) {
-      throw StateError('Sesi login tidak ditemukan.');
+      throw StateError('Sesi Anda tidak ditemukan. Silakan masuk kembali.');
     }
     return id;
   }
@@ -386,7 +386,7 @@ class WorkspaceRepository {
 
     if (rows.isEmpty) {
       throw StateError(
-        'Log tidak bisa dihapus. Hanya Owner yang dapat menghapus aktivitas.',
+        'Log tidak dapat dihapus. Hanya Pemilik yang dapat menghapus aktivitas.',
       );
     }
   }
@@ -459,7 +459,7 @@ class WorkspaceRepository {
   static String friendlyError(Object error) {
     if (error is PostgrestException) {
       if (error.code == '42501') {
-        return 'Akses ditolak. Peran kamu di ruang ini tidak mengizinkan aksi tersebut.';
+        return 'Akses ditolak. Peran Anda di ruang ini tidak mengizinkan aksi tersebut.';
       }
       if (error.code == '23505') {
         return error.message.isNotEmpty

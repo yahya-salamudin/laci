@@ -200,7 +200,7 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
 
     return AlertDialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      title: Text(isEdit ? 'Ubah Target Nabung' : 'Buat Target Nabung'),
+      title: Text(isEdit ? 'Ubah Target Tabungan' : 'Buat Target Tabungan'),
       content: SizedBox(
         width: 400,
         child: SingleChildScrollView(
@@ -215,7 +215,7 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
                   labelText: 'Nama Target',
                   hintText: widget.isPersonal
                       ? 'Contoh: Dana Darurat'
-                      : 'Contoh: Liburan Bareng',
+                      : 'Contoh: Liburan Bersama',
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -459,7 +459,7 @@ class _AddSavingsEntrySheetState extends State<AddSavingsEntrySheet> {
   void _submit() {
     final goalId = _selectedGoalId;
     if (goalId == null) {
-      setState(() => _errorText = 'Tidak ada target nabung aktif.');
+      setState(() => _errorText = 'Tidak ada target tabungan aktif.');
       return;
     }
 
@@ -505,12 +505,12 @@ class _AddSavingsEntrySheetState extends State<AddSavingsEntrySheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Tidak ada target nabung aktif',
+              'Tidak ada target tabungan aktif',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(
-              'Semua target nabung sedang nonaktif atau belum dibuat. '
+              'Semua target tabungan sedang nonaktif atau belum dibuat. '
                   'Aktifkan kembali target (yang belum tercapai) atau buat target baru.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -566,7 +566,7 @@ class _AddSavingsEntrySheetState extends State<AddSavingsEntrySheet> {
           DropdownButtonFormField<String>(
             value: _selectedGoalId,
             decoration: const InputDecoration(
-              labelText: 'Pilih Target Nabung',
+              labelText: 'Pilih Target Tabungan',
               border: OutlineInputBorder(),
             ),
             items: _activeGoals.map((g) {
@@ -614,7 +614,7 @@ class _AddSavingsEntrySheetState extends State<AddSavingsEntrySheet> {
               child: ActionChip(
                 avatar: const Icon(Icons.bolt, size: 18),
                 label: Text(
-                  'Isi rencana ${formatRupiah(goal.plannedAmount!)}',
+                  'Gunakan nominal rencana (${formatRupiah(goal.plannedAmount!)})',
                 ),
                 onPressed: () {
                   setState(() {
@@ -633,7 +633,7 @@ class _AddSavingsEntrySheetState extends State<AddSavingsEntrySheet> {
               labelText: 'Catatan (Opsional)',
               hintText: _type == SavingsEntryType.deposit
                   ? 'Contoh: Setoran minggu ke-1'
-                  : 'Contoh: Dipakai bayar DP',
+                  : 'Contoh: Pembayaran uang muka',
               border: const OutlineInputBorder(),
             ),
           ),
@@ -725,7 +725,7 @@ class _ManageSavingsGoalsSheetState extends State<ManageSavingsGoalsSheet> {
       final days = goal.daysUntilAutoDeactivate(now: now) ?? 0;
       final label = days <= 0
           ? '100% · segera nonaktif'
-          : '100% · nonaktif dlm $days hr';
+          : '100% · nonaktif dalam $days hari';
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
@@ -938,7 +938,7 @@ class _ManageSavingsGoalsSheetState extends State<ManageSavingsGoalsSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    'Kelola Target Nabung',
+                    'Kelola Target Tabungan',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleLarge,
@@ -998,7 +998,7 @@ class _ManageSavingsGoalsSheetState extends State<ManageSavingsGoalsSheet> {
                     Padding(
                       padding: const EdgeInsets.only(right: 6),
                       child: ChoiceChip(
-                        label: Text('Dinonaktifkan paksa ($manualCount)'),
+                        label: Text('Dinonaktifkan manual ($manualCount)'),
                         visualDensity: VisualDensity.compact,
                         selected:
                         _inactiveFilter == SavingsInactiveReason.manual,
@@ -1027,8 +1027,8 @@ class _ManageSavingsGoalsSheetState extends State<ManageSavingsGoalsSheet> {
                 padding: const EdgeInsets.symmetric(vertical: 28),
                 child: Text(
                   _showInactiveTab
-                      ? 'Tidak ada target nabung nonaktif yang sesuai filter.'
-                      : 'Tidak ada target nabung aktif. Buat target baru '
+                      ? 'Tidak ada target tabungan nonaktif yang sesuai filter.'
+                      : 'Tidak ada target tabungan aktif. Buat target baru '
                       'atau aktifkan kembali target manual dari tab Nonaktif.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
