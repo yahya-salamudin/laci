@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/laci_skeleton.dart';
 import '../../../core/laci_theme.dart';
 import '../../../core/laci_widgets.dart';
 import '../data/workspace_repository.dart';
@@ -339,13 +340,9 @@ class _ActivityLogViewState extends State<ActivityLogView> {
                       ),
                     ),
                     icon: isItemBusy
-                        ? const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: LaciColors.ink,
-                            ),
+                        ? const LaciInlineSkeletonDots(
+                            color: LaciColors.ink,
+                            size: 4,
                           )
                         : const Icon(
                             Icons.restore_from_trash_rounded,
@@ -380,9 +377,7 @@ class _ActivityLogViewState extends State<ActivityLogView> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: LaciColors.ink),
-      );
+      return const LaciActivitySkeleton();
     }
 
     if (_error != null) {
@@ -440,12 +435,7 @@ class _ActivityLogViewState extends State<ActivityLogView> {
 
     return Column(
       children: [
-        if (_isClearing)
-          const LinearProgressIndicator(
-            color: LaciColors.orangeDeep,
-            backgroundColor: LaciColors.surfaceMuted,
-            minHeight: 3,
-          ),
+        if (_isClearing) const LaciSyncSkeletonBar(),
         Expanded(
           child: RefreshIndicator(
             color: LaciColors.ink,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/laci_skeleton.dart';
 import '../../../core/laci_theme.dart';
 import '../../../core/laci_widgets.dart';
 import '../../workspace/models/workspace_models.dart';
@@ -354,9 +355,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
           ),
         Expanded(
           child: _isLoading
-              ? const Center(
-                  child: CircularProgressIndicator(color: LaciColors.ink),
-                )
+              ? const LaciAiChatSkeleton()
               : _loadError != null
                   ? Center(
                       child: Padding(
@@ -438,36 +437,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                               const SizedBox(height: 14),
                             ],
                             if (_isSending)
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: LaciSurfaceCard(
-                                  borderRadius: 18,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 11,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const SizedBox(
-                                        width: 14,
-                                        height: 14,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: LaciColors.orangeDeep,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Text(
-                                        'Sedang memproses dan memeriksa data...',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                              const LaciAiTypingBubbleSkeleton(),
                           ],
                         ),
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/laci_skeleton.dart';
 import '../../../core/laci_theme.dart';
 import '../../../core/laci_widgets.dart';
 import '../data/cash_repository.dart';
@@ -28,6 +29,8 @@ class CashTrackerPage extends StatefulWidget {
 }
 
 class _CashTrackerPageState extends State<CashTrackerPage> {
+  static const int _initialHistoryLimit = 5;
+
   late final CashRepository _repository;
   final List<Wallet> _wallets = [];
   final List<TransactionItem> _transactions = [];
@@ -35,6 +38,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
   String? _selectedWalletId;
   DateFilter _dateFilter = const DateFilter.all();
   String? _selectedCategoryKey;
+  bool _showAllTransactions = false;
 
   bool _showInactiveSection = false;
 
@@ -184,6 +188,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
     setState(() {
       _dateFilter = DateFilter.custom(picked.start, picked.end);
       _selectedCategoryKey = null;
+      _showAllTransactions = false;
     });
   }
 
@@ -297,6 +302,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
         setState(() {
           _selectedWalletId = null;
           _selectedCategoryKey = null;
+          _showAllTransactions = false;
         });
       }
       widget.onActivityChanged?.call();
@@ -358,6 +364,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
         if (_selectedWalletId == walletId) {
           _selectedWalletId = null;
           _selectedCategoryKey = null;
+          _showAllTransactions = false;
         }
         _isSyncing = false;
       });
@@ -456,6 +463,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
             _selectedWalletId = wallet.id;
             _selectedCategoryKey = null;
             _showInactiveSection = false;
+            _showAllTransactions = false;
           });
         },
       ),
@@ -522,6 +530,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
                 onPressed: () => setState(() {
                   _selectedWalletId = null;
                   _selectedCategoryKey = null;
+                  _showAllTransactions = false;
                 }),
                 icon: const Icon(Icons.close_rounded, size: 18),
               ),
@@ -638,6 +647,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
                           _selectedWalletId = wallet.id;
                           _selectedCategoryKey = null;
                           _showInactiveSection = false;
+                          _showAllTransactions = false;
                         }),
                         style: TextButton.styleFrom(
                           minimumSize: const Size(0, 34),
@@ -690,9 +700,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
 
   Widget _buildBody(BuildContext context) {
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: LaciColors.ink),
-      );
+      return const LaciCashTrackerSkeleton();
     }
 
     if (_loadError != null) {
@@ -790,15 +798,15 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
         .where((s) => s.key == _selectedCategoryKey)
         .map((s) => s.label)
         .firstOrNull;
+    final hasMoreTransactions =
+        visibleTransactions.length > _initialHistoryLimit;
+    final displayedTransactions = (_showAllTransactions || !hasMoreTransactions)
+        ? visibleTransactions
+        : visibleTransactions.take(_initialHistoryLimit).toList();
 
     return Column(
       children: [
-        if (_isSyncing)
-          const LinearProgressIndicator(
-            color: LaciColors.orangeDeep,
-            backgroundColor: LaciColors.surfaceMuted,
-            minHeight: 3,
-          ),
+        if (_isSyncing) const LaciSyncSkeletonBar(),
         Expanded(
           child: RefreshIndicator(
             color: LaciColors.ink,
@@ -938,6 +946,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
                       setState(() {
                         _dateFilter = DateFilter.preset(preset);
                         _selectedCategoryKey = null;
+                        _showAllTransactions = false;
                       });
                     },
                     onPickCustomRange: _pickCustomDateRange,
@@ -967,6 +976,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
                             onSelected: (_) => setState(() {
                               _selectedWalletId = null;
                               _selectedCategoryKey = null;
+                              _showAllTransactions = false;
                             }),
                           ),
                         ),
@@ -982,6 +992,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
                               onSelected: (_) => setState(() {
                                 _selectedWalletId = w.id;
                                 _selectedCategoryKey = null;
+                                _showAllTransactions = false;
                               }),
                             ),
                           );
@@ -1001,6 +1012,7 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
                               onSelected: (_) => setState(() {
                                 _selectedWalletId = null;
                                 _selectedCategoryKey = null;
+                                _showAllTransactions = false;
                               }),
                             ),
                           ),
@@ -1051,10 +1063,14 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
                       setState(() {
                         _selectedCategoryKey =
                             _selectedCategoryKey == key ? null : key;
+                        _showAllTransactions = false;
                       });
                     },
                     onClearCategory: () {
-                      setState(() => _selectedCategoryKey = null);
+                      setState(() {
+                        _selectedCategoryKey = null;
+                        _showAllTransactions = false;
+                      });
                     },
                   ),
                   const SizedBox(height: 20),
@@ -1077,7 +1093,10 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
                             'Kategori: ${activeCategoryLabel ?? _selectedCategoryKey}',
                           ),
                           onDeleted: () {
-                            setState(() => _selectedCategoryKey = null);
+                            setState(() {
+                              _selectedCategoryKey = null;
+                              _showAllTransactions = false;
+                            });
                           },
                         ),
                     ],
@@ -1120,8 +1139,8 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
                         ],
                       ),
                     )
-                  else
-                    ...visibleTransactions.map(
+                  else ...[
+                    ...displayedTransactions.map(
                       (tx) => TransactionTile(
                         transaction: tx,
                         selectedWalletId: _selectedWalletId,
@@ -1133,6 +1152,32 @@ class _CashTrackerPageState extends State<CashTrackerPage> {
                             : null,
                       ),
                     ),
+                    if (hasMoreTransactions) ...[
+                      const SizedBox(height: 4),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 46,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            setState(() {
+                              _showAllTransactions = !_showAllTransactions;
+                            });
+                          },
+                          icon: Icon(
+                            _showAllTransactions
+                                ? Icons.expand_less_rounded
+                                : Icons.expand_more_rounded,
+                            size: 20,
+                          ),
+                          label: Text(
+                            _showAllTransactions
+                                ? 'Tampilkan $_initialHistoryLimit terbaru'
+                                : 'Lihat semua transaksi (${visibleTransactions.length})',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ],
                 const SizedBox(height: 76),
               ],

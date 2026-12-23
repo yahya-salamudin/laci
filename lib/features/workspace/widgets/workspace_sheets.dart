@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/laci_skeleton.dart';
 import '../../../core/laci_theme.dart';
 import '../../../core/laci_widgets.dart';
 import '../data/workspace_repository.dart';
@@ -673,10 +674,8 @@ class _AccountProfileSheetState extends State<AccountProfileSheet> {
                 const SizedBox(height: 10),
                 if (_isLoadingWa)
                   const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Center(
-                      child: CircularProgressIndicator(color: LaciColors.ink),
-                    ),
+                    padding: EdgeInsets.symmetric(vertical: 4),
+                    child: LaciWhatsappCardSkeleton(),
                   )
                 else ...[
                   Text(
@@ -1193,10 +1192,12 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
                   ] else ...[
                     if (_isLoading)
                       const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
-                        child: LinearProgressIndicator(
-                          color: LaciColors.ink,
-                          backgroundColor: LaciColors.surfaceMuted,
+                        padding: EdgeInsets.symmetric(vertical: 4),
+                        child: LaciShimmer(
+                          child: LaciSkeletonBox(
+                            height: 44,
+                            borderRadius: 14,
+                          ),
                         ),
                       )
                     else if (_groupCode != null && _groupCode!.isNotEmpty) ...[
@@ -1266,12 +1267,7 @@ class _WorkspaceSettingsSheetState extends State<WorkspaceSettingsSheet> {
             ),
             const SizedBox(height: 8),
             if (_isLoading)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: CircularProgressIndicator(color: LaciColors.ink),
-                ),
-              )
+              const LaciMembersSkeleton()
             else
               ..._members.map((member) {
                 final isSelf = member.userId == currentUid;

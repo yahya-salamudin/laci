@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/laci_skeleton.dart';
 import '../../../core/laci_theme.dart';
 import '../../../core/laci_widgets.dart';
 
@@ -385,13 +386,9 @@ class _AuthPageState extends State<AuthPage> {
                                 child: FilledButton(
                                   onPressed: _isSubmitting ? null : _submit,
                                   child: _isSubmitting
-                                      ? const SizedBox(
-                                          width: 20,
-                                          height: 20,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2.2,
-                                            color: Colors.white,
-                                          ),
+                                      ? const LaciInlineSkeletonDots(
+                                          color: Colors.white,
+                                          size: 6,
                                         )
                                       : Text(
                                           _isLoginMode ? 'Masuk' : 'Buat Akun',

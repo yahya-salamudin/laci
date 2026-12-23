@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/laci_skeleton.dart';
 import '../../../core/laci_theme.dart';
 import '../../../core/laci_widgets.dart';
 import '../models/ai_models.dart';
@@ -83,13 +84,9 @@ class AiQuotaBanner extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             tooltip: 'Periksa status kuota',
             icon: isLoading
-                ? const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: LaciColors.dangerDark,
-                    ),
+                ? const LaciInlineSkeletonDots(
+                    color: LaciColors.dangerDark,
+                    size: 4,
                   )
                 : const Icon(
                     Icons.refresh_rounded,
@@ -434,13 +431,9 @@ class _AiFileAttachmentCardState extends State<AiFileAttachmentCard> {
                     minimumSize: const Size(0, 40),
                   ),
                   icon: _isSharing
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
+                      ? const LaciInlineSkeletonDots(
+                          color: Colors.white,
+                          size: 4,
                         )
                       : const Icon(Icons.ios_share_rounded, size: 16),
                   label: Text(_isSharing ? 'Menyiapkan...' : 'Simpan / Kirim'),
@@ -834,13 +827,9 @@ class AiPendingActionCard extends StatelessWidget {
                     ),
                     onPressed: isProcessing ? null : onConfirm,
                     child: isProcessing
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
+                        ? const LaciInlineSkeletonDots(
+                            color: Colors.white,
+                            size: 5,
                           )
                         : Text(isDestructive ? 'Ya, Hapus' : 'Konfirmasi'),
                   ),

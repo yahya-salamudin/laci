@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/laci_skeleton.dart';
 import '../../../core/laci_theme.dart';
 import '../../../core/laci_widgets.dart';
 import '../../ai_assistant/screens/ai_assistant_page.dart';
@@ -228,12 +229,7 @@ class _WorkspaceHomePageState extends State<WorkspaceHomePage> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: LaciColors.background,
-        body: Center(
-          child: CircularProgressIndicator(color: LaciColors.ink),
-        ),
-      );
+      return const LaciHomeSkeleton();
     }
 
     if (_loadError != null || _activeWorkspace == null) {
@@ -539,12 +535,7 @@ class _WorkspaceHomePageState extends State<WorkspaceHomePage> {
                 ],
               ),
             ),
-            if (_isBusy)
-              const LinearProgressIndicator(
-                color: LaciColors.orangeDeep,
-                backgroundColor: LaciColors.surfaceMuted,
-                minHeight: 3,
-              ),
+            if (_isBusy) const LaciSyncSkeletonBar(),
             Expanded(child: body),
           ],
         ),

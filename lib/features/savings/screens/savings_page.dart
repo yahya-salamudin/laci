@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/formatters.dart';
+import '../../../core/laci_skeleton.dart';
 import '../../../core/laci_theme.dart';
 import '../../../core/laci_widgets.dart';
 import '../data/savings_repository.dart';
@@ -27,11 +28,14 @@ class SavingsPage extends StatefulWidget {
 }
 
 class _SavingsPageState extends State<SavingsPage> {
+  static const int _initialHistoryLimit = 5;
+
   late final SavingsRepository _repository;
   final List<SavingsGoal> _goals = [];
   final List<SavingsEntry> _entries = [];
 
   String? _selectedGoalId;
+  bool _showAllEntries = false;
   bool _isLoading = true;
   bool _isSyncing = false;
   String? _loadError;
@@ -346,6 +350,7 @@ class _SavingsPageState extends State<SavingsPage> {
           ..addAll(refreshedGoals);
         if (!isActive && _selectedGoalId == goal.id) {
           _selectedGoalId = null;
+          _showAllEntries = false;
         }
         _isSyncing = false;
       });
@@ -382,7 +387,10 @@ class _SavingsPageState extends State<SavingsPage> {
         onSetActive: _confirmAndSetGoalActive,
         onViewHistory: (goal) {
           Navigator.pop(sheetContext);
-          setState(() => _selectedGoalId = goal.id);
+          setState(() {
+            _selectedGoalId = goal.id;
+            _showAllEntries = false;
+          });
         },
       ),
     );
@@ -1030,7 +1038,10 @@ class _SavingsPageState extends State<SavingsPage> {
                     ? LaciColors.positiveDark
                     : LaciColors.orangeDark,
               ),
-              onTap: () => setState(() => _selectedGoalId = goal.id),
+              onTap: () => setState(() {
+                _selectedGoalId = goal.id;
+                _showAllEntries = false;
+              }),
             );
           }).toList(),
         ),
@@ -1256,9 +1267,7 @@ class _SavingsPageState extends State<SavingsPage> {
 
   Widget _buildBody(BuildContext context) {
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: LaciColors.ink),
-      );
+      return const LaciSavingsSkeleton();
     }
 
     if (_loadError != null) {
@@ -1334,15 +1343,14 @@ class _SavingsPageState extends State<SavingsPage> {
         ? const <MemberContribution>[]
         : SavingsCalculator.summarizeByMember(visibleEntries);
     final pageTitle = widget.isPersonal ? 'Target Tabungan' : 'Tabungan Bersama';
+    final hasMoreEntries = visibleEntries.length > _initialHistoryLimit;
+    final displayedEntries = (_showAllEntries || !hasMoreEntries)
+        ? visibleEntries
+        : visibleEntries.take(_initialHistoryLimit).toList();
 
     return Column(
       children: [
-        if (_isSyncing)
-          const LinearProgressIndicator(
-            color: LaciColors.orangeDeep,
-            backgroundColor: LaciColors.surfaceMuted,
-            minHeight: 3,
-          ),
+        if (_isSyncing) const LaciSyncSkeletonBar(),
         Expanded(
           child: RefreshIndicator(
             color: LaciColors.ink,
@@ -1416,8 +1424,10 @@ class _SavingsPageState extends State<SavingsPage> {
                             label: const Text('Semua Target'),
                             showCheckmark: false,
                             selected: _selectedGoalId == null,
-                            onSelected: (_) =>
-                                setState(() => _selectedGoalId = null),
+                            onSelected: (_) => setState(() {
+                              _selectedGoalId = null;
+                              _showAllEntries = false;
+                            }),
                           ),
                         ),
                         ...activeGoals.map(
@@ -1429,8 +1439,10 @@ class _SavingsPageState extends State<SavingsPage> {
                               ),
                               showCheckmark: false,
                               selected: _selectedGoalId == goal.id,
-                              onSelected: (_) =>
-                                  setState(() => _selectedGoalId = goal.id),
+                              onSelected: (_) => setState(() {
+                                _selectedGoalId = goal.id;
+                                _showAllEntries = false;
+                              }),
                             ),
                           ),
                         ),
@@ -1446,8 +1458,10 @@ class _SavingsPageState extends State<SavingsPage> {
                               showCheckmark: false,
                               label: Text(selectedGoal.name),
                               selected: true,
-                              onSelected: (_) =>
-                                  setState(() => _selectedGoalId = null),
+                              onSelected: (_) => setState(() {
+                                _selectedGoalId = null;
+                                _showAllEntries = false;
+                              }),
                             ),
                           ),
                         if (widget.canEdit)
@@ -1537,13 +1551,39 @@ class _SavingsPageState extends State<SavingsPage> {
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       )
-                    else
-                      ...visibleEntries.map(
+                    else ...[
+                      ...displayedEntries.map(
                         (entry) => _buildEntryTile(
                           entry,
                           allowDelete: !viewingInactive,
                         ),
                       ),
+                      if (hasMoreEntries) ...[
+                        const SizedBox(height: 4),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 46,
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              setState(() {
+                                _showAllEntries = !_showAllEntries;
+                              });
+                            },
+                            icon: Icon(
+                              _showAllEntries
+                                  ? Icons.expand_less_rounded
+                                  : Icons.expand_more_rounded,
+                              size: 20,
+                            ),
+                            label: Text(
+                              _showAllEntries
+                                  ? 'Tampilkan $_initialHistoryLimit terbaru'
+                                  : 'Lihat semua riwayat (${visibleEntries.length})',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ],
                   if (selectedGoal == null && inactiveGoals.isNotEmpty) ...[
                     const SizedBox(height: 14),
