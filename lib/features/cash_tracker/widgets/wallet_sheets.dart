@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/laci_theme.dart';
@@ -47,6 +46,7 @@ class WalletFormDialog extends StatefulWidget {
 class _WalletFormDialogState extends State<WalletFormDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _balanceController;
+  late final FocusNode _balanceFocusNode;
   late final TextEditingController _targetController;
   late final TextEditingController _plannedController;
 
@@ -61,16 +61,19 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     final existing = widget.existing;
     _nameController = TextEditingController(text: existing?.name ?? '');
     _balanceController = TextEditingController(
-      text: existing != null ? existing.initialBalance.toString() : '0',
+      text: existing != null
+          ? formatRupiahDigits(existing.initialBalance)
+          : '0',
     );
+    _balanceFocusNode = FocusNode()..addListener(_handleBalanceFocusChange);
     _targetController = TextEditingController(
       text: existing?.targetAmount != null
-          ? existing!.targetAmount.toString()
+          ? formatRupiahDigits(existing!.targetAmount!)
           : '',
     );
     _plannedController = TextEditingController(
       text: existing?.plannedAmount != null
-          ? existing!.plannedAmount.toString()
+          ? formatRupiahDigits(existing!.plannedAmount!)
           : '',
     );
 
@@ -90,10 +93,25 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
   @override
   void dispose() {
     _nameController.dispose();
+    _balanceFocusNode
+      ..removeListener(_handleBalanceFocusChange)
+      ..dispose();
     _balanceController.dispose();
     _targetController.dispose();
     _plannedController.dispose();
     super.dispose();
+  }
+
+  void _handleBalanceFocusChange() {
+    if (_balanceFocusNode.hasFocus) {
+      if (_balanceController.text.trim() == '0') {
+        _balanceController.clear();
+      }
+    } else {
+      if (_balanceController.text.trim().isEmpty) {
+        _balanceController.text = '0';
+      }
+    }
   }
 
   String _cadenceLabel(SavingsCadence cadence) {
@@ -169,7 +187,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
       return;
     }
 
-    final balance = int.tryParse(_balanceController.text.trim()) ?? 0;
+    final balance = parseRupiahDigits(_balanceController.text) ?? 0;
 
     if (!widget.enableSavingsGoals) {
       final existing = widget.existing;
@@ -188,7 +206,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
       return;
     }
 
-    final rawTarget = int.tryParse(_targetController.text.trim());
+    final rawTarget = parseRupiahDigits(_targetController.text);
     final targetAmount =
         (rawTarget != null && rawTarget > 0) ? rawTarget : null;
 
@@ -212,7 +230,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
     DateTime? targetDate;
 
     if (_scheduleMode == _ScheduleMode.plannedAmount) {
-      final rawPlanned = int.tryParse(_plannedController.text.trim());
+      final rawPlanned = parseRupiahDigits(_plannedController.text);
       plannedAmount =
           (rawPlanned != null && rawPlanned > 0) ? rawPlanned : null;
       targetDate = null;
@@ -262,8 +280,9 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
             const SizedBox(height: 12),
             TextField(
               controller: _balanceController,
+              focusNode: _balanceFocusNode,
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: const [RupiahInputFormatter()],
               style: laciNumberStyle(
                 context,
                 fontSize: 18,
@@ -285,7 +304,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
               TextField(
                 controller: _targetController,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: const [RupiahInputFormatter()],
                 decoration: const InputDecoration(
                   labelText: 'Target Nominal',
                   hintText: 'Kosongkan jika bebas',
@@ -336,7 +355,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                   TextField(
                     controller: _plannedController,
                     keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    inputFormatters: const [RupiahInputFormatter()],
                     decoration: InputDecoration(
                       labelText: 'Nominal Setoran ${_cadenceLabel(_cadence)}',
                       hintText: 'Estimasi tanggal dihitung otomatis',

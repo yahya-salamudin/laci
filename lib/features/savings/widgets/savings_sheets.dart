@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/laci_theme.dart';
@@ -29,6 +28,7 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _targetController;
   late final TextEditingController _initialController;
+  late final FocusNode _initialFocusNode;
   late final TextEditingController _plannedController;
   late final TextEditingController _noteController;
 
@@ -44,13 +44,18 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
     final existing = widget.existing;
     _nameController = TextEditingController(text: existing?.name ?? '');
     _targetController = TextEditingController(
-      text: existing != null ? existing.targetAmount.toString() : '',
+      text: existing != null ? formatRupiahDigits(existing.targetAmount) : '',
     );
     _initialController = TextEditingController(
-      text: existing != null ? existing.initialAmount.toString() : '0',
+      text: existing != null
+          ? formatRupiahDigits(existing.initialAmount)
+          : '0',
     );
+    _initialFocusNode = FocusNode()..addListener(_handleInitialFocusChange);
     _plannedController = TextEditingController(
-      text: existing?.plannedAmount?.toString() ?? '',
+      text: existing?.plannedAmount != null
+          ? formatRupiahDigits(existing!.plannedAmount!)
+          : '',
     );
     _noteController = TextEditingController(text: existing?.note ?? '');
 
@@ -74,10 +79,25 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
   void dispose() {
     _nameController.dispose();
     _targetController.dispose();
+    _initialFocusNode
+      ..removeListener(_handleInitialFocusChange)
+      ..dispose();
     _initialController.dispose();
     _plannedController.dispose();
     _noteController.dispose();
     super.dispose();
+  }
+
+  void _handleInitialFocusChange() {
+    if (_initialFocusNode.hasFocus) {
+      if (_initialController.text.trim() == '0') {
+        _initialController.clear();
+      }
+    } else {
+      if (_initialController.text.trim().isEmpty) {
+        _initialController.text = '0';
+      }
+    }
   }
 
   Future<void> _pickTargetDate() async {
@@ -136,14 +156,15 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
       return;
     }
 
-    final targetAmount = int.tryParse(_targetController.text.trim());
+    final targetAmount = parseRupiahDigits(_targetController.text);
     if (targetAmount == null || targetAmount <= 0) {
       setState(() => _errorText = 'Target nominal harus lebih dari 0.');
       return;
     }
 
     final initialText = _initialController.text.trim();
-    final initialAmount = initialText.isEmpty ? 0 : int.tryParse(initialText);
+    final initialAmount =
+        initialText.isEmpty ? 0 : parseRupiahDigits(initialText);
     if (initialAmount == null || initialAmount < 0) {
       setState(() => _errorText = 'Saldo awal tidak valid.');
       return;
@@ -155,7 +176,7 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
 
     if (_cadence != SavingsCadence.none) {
       if (_planMode == _GoalPlanMode.byAmount) {
-        plannedAmount = int.tryParse(_plannedController.text.trim());
+        plannedAmount = parseRupiahDigits(_plannedController.text);
         if (plannedAmount == null || plannedAmount <= 0) {
           setState(
             () => _errorText =
@@ -223,7 +244,7 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
               TextField(
                 controller: _targetController,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: const [RupiahInputFormatter()],
                 style: laciNumberStyle(
                   context,
                   fontSize: 18,
@@ -238,8 +259,9 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
               const SizedBox(height: 12),
               TextField(
                 controller: _initialController,
+                focusNode: _initialFocusNode,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: const [RupiahInputFormatter()],
                 decoration: const InputDecoration(
                   labelText: 'Saldo Awal (Opsional)',
                   prefixText: 'Rp ',
@@ -332,7 +354,7 @@ class _SavingsGoalFormDialogState extends State<SavingsGoalFormDialog> {
                   TextField(
                     controller: _plannedController,
                     keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    inputFormatters: const [RupiahInputFormatter()],
                     decoration: InputDecoration(
                       labelText: 'Nominal per ${_cadence.unit}',
                       prefixText: 'Rp ',
@@ -457,7 +479,7 @@ class _AddSavingsEntrySheetState extends State<AddSavingsEntrySheet> {
       return;
     }
 
-    final amount = int.tryParse(_amountController.text.trim());
+    final amount = parseRupiahDigits(_amountController.text);
     if (amount == null || amount <= 0) {
       setState(() => _errorText = 'Nominal harus lebih dari 0.');
       return;
@@ -644,9 +666,7 @@ class _AddSavingsEntrySheetState extends State<AddSavingsEntrySheet> {
                       child: TextField(
                         controller: _amountController,
                         keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
+                        inputFormatters: const [RupiahInputFormatter()],
                         autofocus: true,
                         onChanged: (_) => setState(() => _errorText = null),
                         style: laciNumberStyle(
@@ -691,7 +711,14 @@ class _AddSavingsEntrySheetState extends State<AddSavingsEntrySheet> {
                     ),
                     onPressed: () {
                       setState(() {
-                        _amountController.text = goal.plannedAmount!.toString();
+                        final formatted =
+                            formatRupiahDigits(goal.plannedAmount!);
+                        _amountController.value = TextEditingValue(
+                          text: formatted,
+                          selection: TextSelection.collapsed(
+                            offset: formatted.length,
+                          ),
+                        );
                         _errorText = null;
                       });
                     },

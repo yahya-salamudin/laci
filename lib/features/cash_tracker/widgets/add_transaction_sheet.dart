@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/formatters.dart';
 import '../../../core/laci_theme.dart';
@@ -92,7 +91,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     int total = 0;
     for (final id in _selectedExpenseWalletIds) {
       final text = _expenseAmountControllers[id]?.text.trim() ?? '';
-      total += int.tryParse(text) ?? 0;
+      total += parseRupiahDigits(text) ?? 0;
     }
     return total;
   }
@@ -150,7 +149,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
       for (final walletId in _selectedExpenseWalletIds) {
         final rawAmount =
             _expenseAmountControllers[walletId]?.text.trim() ?? '';
-        final amount = int.tryParse(rawAmount) ?? 0;
+        final amount = parseRupiahDigits(rawAmount) ?? 0;
         if (amount <= 0) {
           setState(() {
             _errorText =
@@ -166,7 +165,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         setState(() => _errorText = 'Pilih dompet terlebih dahulu.');
         return;
       }
-      final amount = int.tryParse(_singleAmountController.text.trim()) ?? 0;
+      final amount = parseRupiahDigits(_singleAmountController.text) ?? 0;
       if (amount <= 0) {
         setState(() => _errorText = 'Masukkan nominal lebih dari 0.');
         return;
@@ -193,7 +192,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         setState(() => _errorText = 'Dompet asal dan tujuan harus berbeda.');
         return;
       }
-      final amount = int.tryParse(_singleAmountController.text.trim()) ?? 0;
+      final amount = parseRupiahDigits(_singleAmountController.text) ?? 0;
       if (amount <= 0) {
         setState(() => _errorText = 'Masukkan nominal lebih dari 0.');
         return;
@@ -270,7 +269,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                   controller: controller,
                   autofocus: autofocus,
                   keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  inputFormatters: const [RupiahInputFormatter()],
                   onChanged: (_) => setState(() => _errorText = null),
                   style: laciNumberStyle(
                     context,
